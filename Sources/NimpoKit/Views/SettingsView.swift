@@ -5,7 +5,7 @@ import NimpoCore
 import AppKit
 #endif
 
-/// 设置：账号和同步、学习、提醒、AI、数据、关于。
+/// 设置：账号和同步、学习、提醒、AI、数据、更新、关于。
 public struct SettingsView: View {
     let model: AppModel
     public init(model: AppModel) { self.model = model }
@@ -18,6 +18,7 @@ public struct SettingsView: View {
                 LearningSection(model: model)
                 AISection(model: model)
                 DataSection(model: model)
+                UpdateSection(model: model)
                 AboutSection(model: model)
             }
             .padding(20)
@@ -421,7 +422,6 @@ struct AboutSection: View {
 
     var body: some View {
         SettingsGroup(title: "关于") {
-            row("版本", Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "开发版")
             row("课程", "\(model.index.units.count) 个单元 · \(model.index.allSentences.count) 句 · \(model.index.course.kana.count) 个假名")
             row("音频", "\(ContentLocator.audioFileCount()) 个文件")
             if let d = model.signingExpiry {

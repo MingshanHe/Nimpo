@@ -151,6 +151,22 @@ cd App && xcodegen generate && open Nimpo.xcodeproj
 3. 打开 `App/project.yml`，把 `NIMPO_BUNDLE_ID` 改成你自己的（比如 `com.你的名字.nimpo`，免费账号要求全球唯一），`DEVELOPMENT_TEAM` 填你的 Team ID，再运行一次 `xcodegen generate`。
 4. 选 `Nimpo-iOS`，目标选你的 iPhone，点运行。小组件只有这种方法一定能读到数据。
 
+### 检查更新
+
+App 里 设置 → 更新 可以看到当前是第几版，打开「自动检查更新」后（默认打开），每次打开 App 会去下载网页上的 `version.json` 看有没有新版本，有就弹提醒；也可以随时点「检查更新」（Mac 菜单栏 Nimpo → 检查更新…）。每台设备单独设置，不随账号同步。
+
+| 怎么装的 | 点更新后 |
+|---|---|
+| Mac：下载网页的 .dmg | 自动下载新的 .dmg，Nimpo 退出、换成新版本、重新打开 |
+| iPhone：下载网页直接安装 | 系统弹窗问要不要安装，点「安装」 |
+| TestFlight（iPhone / Mac） | 打开 TestFlight，在里面点「更新」。发布 1 小时后才提醒（TestFlight 要先处理新构建） |
+| 签名工具侧载、Xcode 直接装 | 打开下载网页，自己重新签名安装 |
+
+- 学习记录不受影响；更新前会先把没同步的记录推上去。
+- Mac 自动替换不了时（Nimpo 不在「应用程序」里、不是管理员账号，或者系统没允许 Nimpo 修改 App），会打开新版本的 .dmg，把 Nimpo 拖进「应用程序」替换就行。也可以在 系统设置 → 隐私与安全性 → App 管理 里允许 Nimpo。
+- 本机用 `scripts/build-mac-app.sh` 打的 Mac 版，构建号是日期时间，不会提示更新。
+- 换了 GitHub 用户名或仓库名，要改 `App/project.yml` 里的 `NIMPO_UPDATE_FEED`。
+
 ## 4. 同步服务器（可选，iPhone 和 Mac 同步用）
 
 用 Supabase 的免费额度，一个人用绰绰有余。数据存在**你自己的** Supabase 项目里。

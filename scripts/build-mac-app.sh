@@ -3,11 +3,14 @@
 # 用法：scripts/build-mac-app.sh            # release
 #       CONFIG=debug scripts/build-mac-app.sh
 # 可选：NIMPO_SUPABASE_URL、NIMPO_SUPABASE_ANON_KEY 写进 Info.plist（也可以在 App 的设置里填）。
+#       BUILD_NUMBER 第几版（GitHub 编译时是编译序号，App 的「检查更新」拿它和下载网页上的比）；
+#       本机编译默认用日期时间，比网页上的都大，所以本机编译的不会提示更新。
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
 CONFIG="${CONFIG:-release}"
-VERSION="${VERSION:-1.0}"
+VERSION="${VERSION:-$(awk -F'"' '/^ *MARKETING_VERSION:/ {print $2; exit}' App/project.yml)}"
+UPDATE_FEED="${NIMPO_UPDATE_FEED:-$(awk '/^ *NIMPO_UPDATE_FEED:/ {print $2; exit}' App/project.yml)}"
 BUILD_NUMBER="${BUILD_NUMBER:-$(date +%Y%m%d%H%M)}"
 APP="build/Nimpo.app"
 
@@ -64,6 +67,7 @@ cat > "$APP/Contents/Info.plist" <<PLIST
       <key>CFBundleURLSchemes</key><array><string>nimpo</string></array>
     </dict>
   </array>
+  <key>NimpoUpdateFeed</key><string>${UPDATE_FEED}</string>
 ${SUPA_KEYS}
 </dict>
 </plist>

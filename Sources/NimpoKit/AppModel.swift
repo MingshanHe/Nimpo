@@ -41,6 +41,8 @@ public final class AppModel {
     @ObservationIgnored public let learner: Learner
     @ObservationIgnored public let audio = AudioService()
     public let speech = SpeechService()
+    /// 检查更新（每台设备自己设）
+    public let updater: Updater
 
     /// 学习数据变了就加一，界面据此刷新。
     public private(set) var version = 0
@@ -81,11 +83,14 @@ public final class AppModel {
             s = RecordStore.inMemory()
         }
         store = s
+        updater = Updater(store: s)
         learner = Learner(index: index, store: store)
         loadError = err
         audio.slowByDefault = learner.settings.slowAudio
         auth = AppModel.loadSession()
         AppModel.pruneSnapshots()
+        // 更新前（Mac 退出替换、iPhone 被系统换掉）先把没同步的记录推上去
+        updater.beforeRestart = { [weak self] in await self?.syncNow() }
     }
 
     public var settings: Settings { learner.settings }
@@ -463,12 +468,8 @@ public final class AppModel {
     public var signingExpiry: Date? {
         #if os(iOS)
         guard let url = Bundle.main.url(forResource: "embedded", withExtension: "mobileprovision"),
-              let data = try? Data(contentsOf: url),
-              let s = String(data: data, encoding: .isoLatin1),
-              let a = s.range(of: "<?xml"), let b = s.range(of: "</plist>") else { return nil }
-        let xml = Data(s[a.lowerBound..<b.upperBound].utf8)
-        let plist = try? PropertyListSerialization.propertyList(from: xml, format: nil) as? [String: Any]
-        return plist?["ExpirationDate"] as? Date
+              let data = try? Data(contentsOf: url) else { return nil }
+        return ProvisioningProfile.parse(data)?.expiration
         #else
         return nil
         #endif

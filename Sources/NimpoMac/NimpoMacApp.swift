@@ -23,6 +23,13 @@ struct NimpoMacApp: App {
             CommandGroup(replacing: .appSettings) {
                 Button("设置…") { model.route = .settings }.keyboardShortcut(",")
             }
+            CommandGroup(after: .appInfo) {
+                Button("检查更新…") {
+                    model.route = .settings
+                    Task { await model.updater.check(manual: true) }
+                }
+                .disabled(!model.updater.canCheck)
+            }
             CommandMenu("学习") {
                 Button("学习") { model.route = .learn }.keyboardShortcut("1")
                 Button("练习") { model.route = .practice }.keyboardShortcut("2")

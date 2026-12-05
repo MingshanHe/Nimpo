@@ -87,6 +87,32 @@ if command -v qrencode >/dev/null; then
     qrencode -t SVG -m 1 -o "$OUT/qr.svg" "$PAGE_URL"
 fi
 
+# App 里的「检查更新」读这个文件（地址写在 App/project.yml 的 NIMPO_UPDATE_FEED）：
+# 最新是第几版、这一版改了什么，以及各种安装方式的下载地址。本机预览（没设 BUILD_NUMBER）时不生成。
+if [ -n "$BUILD_NUMBER" ]; then
+    case "$BUILD_NUMBER" in *[!0-9]*) echo "BUILD_NUMBER 要是数字：${BUILD_NUMBER}"; exit 1 ;; esac
+    MANIFEST=""
+    [ "$ADHOC" = yes ] && MANIFEST="${PAGE_URL}manifest.plist"
+    FEED_BUILD="$BUILD_NUMBER" FEED_VERSION="$VERSION" FEED_NOTES="$(git log -1 --format=%s 2>/dev/null || true)" \
+    FEED_PAGE="$PAGE_URL" FEED_DMG="${RELEASE}/Nimpo.dmg" FEED_MANIFEST="$MANIFEST" FEED_IPA="${RELEASE}/Nimpo-unsigned.ipa" \
+    python3 - > "$OUT/version.json" <<'PY'
+import datetime, json, os
+e = os.environ
+feed = {
+    "build": int(e["FEED_BUILD"]),
+    "version": e["FEED_VERSION"],
+    "published": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+    "notes": e["FEED_NOTES"],
+    "page": e["FEED_PAGE"],
+    "dmg": e["FEED_DMG"],
+    "ipa": e["FEED_IPA"],
+}
+if e["FEED_MANIFEST"]:
+    feed["manifest"] = e["FEED_MANIFEST"]
+print(json.dumps(feed, ensure_ascii=False, indent=2))
+PY
+fi
+
 sed -e "s|__ADHOC__|${ADHOC}|g" \
     -e "s|__TESTFLIGHT__|${TESTFLIGHT}|g" \
     -e "s|__TESTFLIGHT_URL__|$(esc "$TESTFLIGHT_URL")|g" \

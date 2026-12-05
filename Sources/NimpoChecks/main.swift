@@ -909,6 +909,74 @@ group("Claude 请求格式（不联网）") {
     check(AIClient.parseJSONObject("```json\n{\"a\":1}\n```")?["a"] as? Int == 1, "能去掉 ``` 包裹")
 }
 
+// MARK: - 检查更新
+
+group("检查更新：版本信息、比较、提醒、安装方式") {
+    // scripts/make-site.sh 生成的 version.json 的样子
+    let json = #"""
+    {"build": 13, "version": "1.0", "published": "2026-12-06T01:00:00Z", "notes": "  加了检查更新 ",
+     "page": "https://mingshanhe.github.io/Nimpo/", "dmg": "https://github.com/MingshanHe/Nimpo/releases/download/build-13/Nimpo.dmg",
+     "ipa": "https://github.com/MingshanHe/Nimpo/releases/download/build-13/Nimpo-unsigned.ipa",
+     "manifest": "https://mingshanhe.github.io/Nimpo/manifest.plist"}
+    """#
+    let f = try UpdateFeed.decode(Data(json.utf8))
+    check(f.build == 13 && f.version == "1.0" && f.notes == "加了检查更新", "读出构建号、版本、说明")
+    check(f.published == ISO8601DateFormatter().date(from: "2026-12-06T01:00:00Z"), "读出发布时间")
+    check(f.dmg?.lastPathComponent == "Nimpo.dmg" && f.manifest?.lastPathComponent == "manifest.plist" && f.page != nil && f.ipa != nil, "读出下载地址")
+
+    let loose = try UpdateFeed.decode(Data(#"{"build": "14", "published": "昨天", "dmg": "http://example.com/a.dmg", "manifest": "file:///tmp/m.plist", "notes": ""}"#.utf8))
+    check(loose.build == 14 && loose.published == nil && loose.notes == nil, "可选项格式不对就当没有")
+    check(loose.dmg == nil && loose.manifest == nil, "只认 https 链接")
+    let local = try UpdateFeed.decode(Data(#"{"build": 2, "dmg": "file:///tmp/Nimpo.dmg"}"#.utf8), allowFileURLs: true)
+    check(local.dmg?.isFileURL == true, "本机测试可以用 file:// 链接")
+    check((try? UpdateFeed.decode(Data(#"{"build": 0}"#.utf8))) == nil, "构建号不对时报错")
+    check((try? UpdateFeed.decode(Data("<html>404</html>".utf8))) == nil, "不是 JSON 时报错")
+
+    check(UpdatePolicy.isNewer(f, than: 12) && !UpdatePolicy.isNewer(f, than: 13) && !UpdatePolicy.isNewer(f, than: 14), "比较构建号")
+    check(!UpdatePolicy.isNewer(f, than: nil), "不知道自己第几版（swift run）时不算有新版本")
+    check(!UpdatePolicy.isNewer(f, than: 202612061530) && UpdatePolicy.isLocalBuild(202612061530), "本机编译的（日期构建号）不提示更新")
+    check(UpdatePolicy.label(version: "1.0", build: 12) == "1.0（第 12 版）" && UpdatePolicy.label(version: "1.0", build: 202612061530) == "1.0（本机编译）"
+          && UpdatePolicy.label(version: "", build: nil) == "1.0（开发版）", "版本显示")
+
+    let now = f.published!.addingTimeInterval(2 * 3600)
+    check(UpdatePolicy.shouldAutoCheck(lastCheck: nil, now: now), "没查过就查")
+    check(!UpdatePolicy.shouldAutoCheck(lastCheck: now.addingTimeInterval(-3600), now: now), "1 小时内不重复查")
+    check(UpdatePolicy.shouldAutoCheck(lastCheck: now.addingTimeInterval(-7 * 3600), now: now), "超过 6 小时再查")
+
+    func prompt(_ ch: InstallChannel, current: Int? = 12, snoozed: Int? = nil, snoozedAgo: Double = 0, at t: Date = now) -> Bool {
+        UpdatePolicy.shouldPrompt(f, current: current, channel: ch, snoozedBuild: snoozed,
+                                  snoozedAt: snoozed == nil ? nil : t.addingTimeInterval(-snoozedAgo), now: t)
+    }
+    check(prompt(.dmg) && prompt(.adhoc) && prompt(.sideload) && prompt(.testFlight), "有新版本时提醒")
+    check(!prompt(.dmg, current: 13) && !prompt(.dev), "已是最新、开发版不提醒")
+    check(!prompt(.testFlight, at: f.published!.addingTimeInterval(1800)), "TestFlight 版：发布不到 1 小时不提醒（还在处理）")
+    check(prompt(.dmg, at: f.published!.addingTimeInterval(60)), "其他安装方式发布后马上提醒")
+    check(!prompt(.dmg, snoozed: 13, snoozedAgo: 86400), "点了「以后再说」3 天内不再提醒同一版")
+    check(prompt(.dmg, snoozed: 13, snoozedAgo: 4 * 86400), "3 天后再提醒")
+    check(prompt(.dmg, snoozed: 12, snoozedAgo: 3600), "又有更新的版本时照样提醒")
+
+    check(UpdatePolicy.installURL(manifest: f.manifest!)?.absoluteString
+          == "itms-services://?action=download-manifest&url=https://mingshanhe.github.io/Nimpo/manifest.plist", "网页安装链接")
+
+    // 描述文件：签了名的数据中间夹着 plist
+    func profile(getTaskAllow: Bool, devices: Int, allDevices: Bool = false) -> Data {
+        var d = Data([0x30, 0x82, 0x1d, 0xff, 0x06, 0x09])
+        var plist: [String: Any] = ["ExpirationDate": Date(timeIntervalSince1970: 1_800_000_000),
+                                    "Entitlements": ["get-task-allow": getTaskAllow, "application-identifier": "TEAM.com.mingshanhe.nimpo"]]
+        if devices > 0 { plist["ProvisionedDevices"] = (0..<devices).map { "0000\($0)" } }
+        if allDevices { plist["ProvisionsAllDevices"] = true }
+        d.append(try! PropertyListSerialization.data(fromPropertyList: plist, format: .xml, options: 0))
+        d.append(Data([0xa0, 0x82, 0x0b, 0x00, 0xff]))
+        return d
+    }
+    let adhoc = ProvisioningProfile.parse(profile(getTaskAllow: false, devices: 1))
+    check(adhoc?.channel == .adhoc && adhoc?.deviceCount == 1, "ad hoc 描述文件 → 网页安装版")
+    check(adhoc?.expiration == Date(timeIntervalSince1970: 1_800_000_000), "读出描述文件到期时间")
+    check(ProvisioningProfile.parse(profile(getTaskAllow: true, devices: 3))?.channel == .sideload, "开发描述文件（免费 Apple ID、Xcode）→ 侧载版")
+    check(ProvisioningProfile.parse(profile(getTaskAllow: false, devices: 0, allDevices: true))?.channel == .adhoc, "企业分发也能网页安装")
+    check(ProvisioningProfile.parse(Data("not a profile".utf8)) == nil, "不是描述文件时返回空")
+}
+
 // MARK: - 结果
 
 print("")

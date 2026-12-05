@@ -44,6 +44,7 @@ jobs:
 
       - name: 打包 Mac 版
         env:
+          BUILD_NUMBER: ${{ github.run_number }}
           NIMPO_SUPABASE_URL: ${{ secrets.NIMPO_SUPABASE_URL }}
           NIMPO_SUPABASE_ANON_KEY: ${{ secrets.NIMPO_SUPABASE_ANON_KEY }}
         run: |

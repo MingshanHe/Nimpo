@@ -5,6 +5,7 @@ import NimpoCore
 /// 一节课、陪练、听力模式盖在上面全屏显示。
 public struct RootView: View {
     @Bindable var model: AppModel
+    @Environment(\.scenePhase) private var scenePhase
     public init(model: AppModel) { self.model = model }
 
     public var body: some View {
@@ -48,11 +49,30 @@ public struct RootView: View {
         } message: {
             Text("账号里也有记录。合并会保留两边；替换前会先存一份本机快照。")
         }
+        // 自动检查发现新版本：不在做题、陪练、听力的时候才弹
+        .alert("有新版本", isPresented: Binding(
+            get: { model.updater.prompt != nil && !overlay }, set: { if !$0 { model.updater.prompt = nil } }),
+               presenting: model.updater.prompt) { feed in
+            Button(model.updater.actionTitle(feed)) {
+                model.route = .settings
+                model.updater.install(feed)
+            }
+            Button("以后再说", role: .cancel) { model.updater.snooze(feed) }
+        } message: { feed in
+            Text(UpdatePromptText.message(feed, updater: model.updater))
+        }
         .tint(Theme.vermilion)
         .preferredColorScheme(.light)
         .task {
+            if let n = model.updater.notice { model.updater.notice = nil; model.flash(n) }
             await Reminders.reschedule(learner: model.learner)
+            async let update: Void = model.updater.checkIfDue()
             await model.syncNow()
+            await update
+        }
+        .onChange(of: scenePhase) { _, phase in
+            // 回到前台时也查一下（离上次超过 6 小时才真的去查）
+            if phase == .active { Task { await model.updater.checkIfDue() } }
         }
     }
 
@@ -91,6 +111,7 @@ struct MacShell: View {
                 List(selection: Binding(get: { model.route }, set: { if let r = $0 { model.route = r } })) {
                     ForEach(AppModel.Route.allCases) { r in
                         Label(r.title, systemImage: r.icon).tag(r)
+                            .badge(r == .settings && model.updater.newer != nil ? Text("新") : nil)
                     }
                 }
                 .listStyle(.sidebar)
@@ -163,6 +184,7 @@ struct PhoneShell: View {
                         .navigationBarTitleDisplayMode(.inline)
                 }
                 .tabItem { Label(r.title, systemImage: r.icon) }
+                .badge(r == .settings && model.updater.newer != nil ? Text("新") : nil)
                 .tag(r)
             }
         }
