@@ -39,7 +39,37 @@ scripts/build-mac-app.sh && scripts/make-dmg.sh
 
 ## 3. 装到 iPhone 上
 
-苹果要求装到真机上的 App 必须签名。用免费 Apple ID 签名的 App **7 天后会过期**，需要重新签一次（学习记录不会丢；App 在到期前 2 天会在首页提醒）。三种方法任选：
+苹果要求装到真机上的 App 必须签名。有付费开发者会员时用 TestFlight 最省事；没有的话，用免费 Apple ID 签名的 App **7 天后会过期**，需要重新签一次（学习记录不会丢；App 在到期前 2 天会在首页提醒），方法 A、B、C 任选。
+
+### 推荐：TestFlight（有付费开发者会员时）
+
+设置一次以后，每次推送到 `main`，GitHub 会自动签名并上传；手机上在 TestFlight 里点「更新」就行。每个版本 90 天有效，不用开发者模式，主屏小组件也能正常显示。下面用 `<ID>` 代表你的 bundle ID。
+
+1. **定一个 bundle ID**，比如 `com.你的名字.nimpo`。所有开发者里不能重复，定了就不要改。
+2. **在苹果开发者网站注册**（developer.apple.com/account → 证书、标识符和描述文件 → 标识符）：
+    1. 「+」→ App Groups → 标识符填 `group.<ID>`。
+    2. 「+」→ App IDs → App → Bundle ID 选「显式」，填 `<ID>`；功能列表里勾上 App Groups → 注册。再点开这个 App ID，App Groups 旁边点「配置」，选上一步的组，保存。
+    3. 同样再注册一个 `<ID>.widget`（主屏小组件），也勾上 App Groups、选同一个组。
+3. **在 App Store Connect 建 App**：App →「+」→ 新建 App。平台 iOS，名称随意（App Store 里不能重名），主要语言简体中文，Bundle ID 选 `<ID>`，SKU 随便填（比如 `nimpo`）。
+4. **建 API 密钥**：用户和访问 → 集成 → App Store Connect API → 团队密钥 →「+」。名称填 GitHub，访问权限选 **管理**（Admin），因为上传时要用苹果云端管理的证书签名。生成后下载 `.p8` 文件（只能下载一次），记下页面上方的 **Issuer ID** 和这把密钥的 **密钥 ID**。
+5. **Team ID**：developer.apple.com/account → 会员资格详细信息里的「团队 ID」。
+6. **填到 GitHub**：仓库 Settings → Secrets and variables → Actions。
+    - **Secrets** 标签页，用 New repository secret 逐个添加：
+
+      | 名称 | 内容 |
+      |---|---|
+      | `APPSTORE_KEY_ID` | 密钥 ID |
+      | `APPSTORE_ISSUER_ID` | Issuer ID |
+      | `APPSTORE_KEY_P8` | 用「文本编辑」打开 `.p8`，全部复制，包括 BEGIN 和 END 两行 |
+      | `APPLE_TEAM_ID` | 团队 ID |
+
+    - **Variables** 标签页，用 New repository variable 添加 `NIMPO_BUNDLE_ID`，值是 `<ID>`。
+7. **跑一次**：Actions → Build → Run workflow，或者推送一次代码。成功后，这次运行页面的 Annotations 里会显示「已上传构建 N」。
+8. **在手机上装**：App Store Connect → 你的 App → TestFlight → 内部测试 →「+」新建群组，把自己加进去。iPhone 上从 App Store 装 TestFlight，用同一个 Apple ID 登录，就能看到 Nimpo。上传后苹果要处理 10–30 分钟。
+
+`.p8` 能管理你的开发者账号：只放在 GitHub Secrets 里，不要放进代码仓库（仓库是公开的）。电脑上的那份存到安全的地方，或者填完就删掉；丢了可以在 App Store Connect 里撤销后重新生成。
+
+TestFlight 版和侧载版的 bundle ID 不同，在手机上是两个 App，本机记录不互通；登录同一个账号同步就行。
 
 ### 方法 A：在 iPhone 上直接装（AltStore 或 SideStore）
 

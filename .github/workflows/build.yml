@@ -1,4 +1,5 @@
-# 每次推送到 main 都会：跑自检 → 打包 Mac 版（.dmg）→ 编译 iPhone 版（不签名的 .ipa）→ 发布到 Releases。
+# 每次推送到 main 都会：跑自检 → 打包 Mac 版（.dmg）→ 编译 iPhone 版（给签名工具用的 .ipa）→ 发布到 Releases；
+# 设置了 App Store Connect 密钥时，iPhone 版还会签名并上传到 TestFlight。
 # 下载：仓库首页右边的 Releases，或者直接用
 #   https://github.com/<用户名>/<仓库>/releases/latest/download/Nimpo.dmg
 #   https://github.com/<用户名>/<仓库>/releases/latest/download/Nimpo-unsigned.ipa
@@ -71,29 +72,34 @@ jobs:
           brew install xcodegen
           cd App && xcodegen generate
 
-      - name: 编译 iPhone 版（不签名）
+      - name: 编译 iPhone 版，打成 .ipa
         env:
+          BUILD_NUMBER: ${{ github.run_number }}
+          NIMPO_BUNDLE_ID: ${{ vars.NIMPO_BUNDLE_ID }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
           NIMPO_SUPABASE_URL: ${{ secrets.NIMPO_SUPABASE_URL }}
           NIMPO_SUPABASE_ANON_KEY: ${{ secrets.NIMPO_SUPABASE_ANON_KEY }}
-        run: |
-          scripts/ci-errors.sh xcodebuild -project App/Nimpo.xcodeproj -scheme Nimpo-iOS -configuration Release \
-            -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build/dd \
-            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
-            NIMPO_SUPABASE_URL="$NIMPO_SUPABASE_URL" NIMPO_SUPABASE_ANON_KEY="$NIMPO_SUPABASE_ANON_KEY" \
-            build -quiet
-
-      - name: 打成 .ipa
-        run: |
-          mkdir -p build/Payload
-          cp -R build/dd/Build/Products/Release-iphoneos/Nimpo.app build/Payload/
-          cd build && zip -qry Nimpo-unsigned.ipa Payload
-          ls -lh Nimpo-unsigned.ipa
+        run: scripts/ios-release.sh archive
 
       - uses: actions/upload-artifact@v4
         with:
           name: Nimpo-iOS-unsigned
           path: build/Nimpo-unsigned.ipa
           retention-days: 30
+
+      # 设置了 App Store Connect 密钥（见 docs/SETUP.md）才会上传；上传失败不影响 .dmg 和 .ipa 的发布，
+      # 错误会显示在这次运行的 Annotations 里。
+      - name: 上传到 TestFlight
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        continue-on-error: true
+        env:
+          BUILD_NUMBER: ${{ github.run_number }}
+          NIMPO_BUNDLE_ID: ${{ vars.NIMPO_BUNDLE_ID }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          APPSTORE_KEY_ID: ${{ secrets.APPSTORE_KEY_ID }}
+          APPSTORE_ISSUER_ID: ${{ secrets.APPSTORE_ISSUER_ID }}
+          APPSTORE_KEY_P8: ${{ secrets.APPSTORE_KEY_P8 }}
+        run: scripts/ios-release.sh upload
 
       - name: 编译 Mac 版（Xcode 工程，只检查能编译）
         run: |
