@@ -8,6 +8,8 @@
 #   BUILD_NUMBER   第几版；不设时下载链接指向最新的 Release
 #   ADHOC_IPA      网页安装版 .ipa（scripts/release.sh ios adhoc 打的），默认 build/Nimpo-adhoc.ipa；
 #                  没有这个文件时页面上不放「安装到 iPhone」按钮，改成提示怎么登记设备
+#   TESTFLIGHT_URL TestFlight 公开链接（https://testflight.apple.com/join/…）；设了就放「用 TestFlight 安装」按钮
+#                  Actions 里从仓库变量 NIMPO_TESTFLIGHT_URL 读（见 docs/SETUP.md「给别人用」）
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -18,6 +20,13 @@ PAGE_URL=${PAGE_URL:-https://$(printf '%s' "$OWNER" | tr '[:upper:]' '[:lower:]'
 case "$PAGE_URL" in */) ;; *) PAGE_URL="${PAGE_URL}/" ;; esac
 BUILD_NUMBER=${BUILD_NUMBER:-}
 ADHOC_IPA=${ADHOC_IPA:-build/Nimpo-adhoc.ipa}
+TESTFLIGHT_URL=$(printf '%s' "${TESTFLIGHT_URL:-}" | tr -d '[:space:]')
+TESTFLIGHT=no
+case "$TESTFLIGHT_URL" in
+    https://*) TESTFLIGHT=yes ;;
+    "") TESTFLIGHT_URL="#" ;;
+    *) echo "::warning title=下载网页::NIMPO_TESTFLIGHT_URL 不是 https:// 开头的链接，先不放 TestFlight 按钮"; TESTFLIGHT_URL="#" ;;
+esac
 OUT=build/site
 
 BUNDLE_ID=$(awk '/^ *NIMPO_BUNDLE_ID:/ {print $2; exit}' App/project.yml)
@@ -79,6 +88,8 @@ if command -v qrencode >/dev/null; then
 fi
 
 sed -e "s|__ADHOC__|${ADHOC}|g" \
+    -e "s|__TESTFLIGHT__|${TESTFLIGHT}|g" \
+    -e "s|__TESTFLIGHT_URL__|$(esc "$TESTFLIGHT_URL")|g" \
     -e "s|__META__|$(esc "$META")|g" \
     -e "s|__DMG_URL__|$(esc "${RELEASE}/Nimpo.dmg")|g" \
     -e "s|__DMG_SIZE__|$(size build/Nimpo.dmg)|g" \
@@ -92,5 +103,5 @@ sed -e "s|__ADHOC__|${ADHOC}|g" \
 if grep -o '__[A-Z_]*__' "$OUT/index.html"; then
     echo "页面里还有没替换的占位符"; exit 1
 fi
-echo "✓ ${OUT}（网页安装版：${ADHOC}，地址 ${PAGE_URL}）"
+echo "✓ ${OUT}（网页安装版：${ADHOC}，TestFlight 公开链接：${TESTFLIGHT}，地址 ${PAGE_URL}）"
 ls -lh "$OUT"

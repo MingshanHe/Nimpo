@@ -216,6 +216,7 @@ jobs:
           BUILD_NUMBER: ${{ github.run_number }}
           REPO: ${{ github.repository }}
           PAGE_URL: ${{ steps.pages.outputs.base_url }}
+          TESTFLIGHT_URL: ${{ vars.NIMPO_TESTFLIGHT_URL }}
         run: |
           (sudo apt-get update -qq && sudo apt-get install -y -qq qrencode) >/dev/null 2>&1 || echo "没装上 qrencode，网页上不显示二维码"
           scripts/make-site.sh

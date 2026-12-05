@@ -103,6 +103,7 @@ export_archive() {
 upload() {
     setup_key TestFlight || return 0
 
+    # testFlightInternalTestingOnly=false：构建也能加进外部测试群组，用公开链接给别人装（见 docs/SETUP.md）
     local opts=build/ExportOptions-$PLATFORM.plist
     cat > "$opts" <<EOF
 <?xml version="1.0" encoding="UTF-8"?>
@@ -115,7 +116,7 @@ upload() {
     <key>teamID</key><string>$APPLE_TEAM_ID</string>
     <key>manageAppVersionAndBuildNumber</key><false/>
     <key>uploadSymbols</key><true/>
-    <key>testFlightInternalTestingOnly</key><true/>
+    <key>testFlightInternalTestingOnly</key><false/>
 </dict>
 </plist>
 EOF

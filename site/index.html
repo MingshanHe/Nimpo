@@ -70,6 +70,9 @@
     border-radius: 12px;
   }
   .btn:hover { filter: brightness(1.06); }
+  /* 有 TestFlight 公开链接时，它是主按钮；网页安装（只限登记过的设备）退成次要按钮 */
+  body[data-testflight="yes"] .btn.alt { background: transparent; color: var(--accent); box-shadow: inset 0 0 0 1.5px var(--accent); }
+  .stack + .stack { margin-top: 16px; }
   .btn small { font-weight: 400; opacity: .85; margin-left: 4px; }
   .note { font-size: 14px; color: var(--muted); margin: 10px 0 0; }
   .callout {
@@ -78,7 +81,7 @@
     padding: 12px 14px;
     font-size: 14px;
   }
-  .qr-box { display: flex; gap: 14px; align-items: center; }
+  .qr-box { display: flex; gap: 14px; align-items: center; margin-top: 16px; }
   .qr-box img { width: 116px; height: 116px; background: #fff; border-radius: 10px; padding: 6px; flex: none; }
   .qr-box p { margin: 0; font-size: 14px; }
   details { margin-top: 14px; border-top: 1px solid var(--line); padding-top: 12px; font-size: 14px; }
@@ -91,18 +94,19 @@
   footer { margin-top: 28px; font-size: 14px; color: var(--muted); }
   footer a { color: inherit; }
   [hidden] { display: none !important; }
-  /* 只有登记过设备、导出了网页安装版时才显示安装按钮 */
-  body[data-adhoc="no"] .adhoc-only, body[data-adhoc="yes"] .no-adhoc-only { display: none; }
+  /* 网页安装版（登记过的设备）和 TestFlight 公开链接，有哪个显示哪个 */
+  body[data-adhoc="no"] .adhoc-only, body[data-adhoc="yes"] .no-adhoc-only,
+  body[data-testflight="no"] .tf-only, body[data-testflight="yes"] .no-tf-only { display: none; }
   body:not(.ios) .ios-only, body.ios .desktop-only { display: none; }
 </style>
 </head>
-<body data-adhoc="__ADHOC__">
+<body data-adhoc="__ADHOC__" data-testflight="__TESTFLIGHT__">
 <main>
   <header>
     <img src="icon-180.png" alt="">
     <div>
       <h1>Nimpo 日语</h1>
-      <p class="tagline">每天几个 3 分钟的小单元，练日语口语和听力。iPhone 和 Mac 登录后进度同步。</p>
+      <p class="tagline">给中文母语者的日语口语和听力练习：每天几个 3 分钟的小单元，按记忆曲线排复习。</p>
     </div>
   </header>
   <p class="meta">__META__</p>
@@ -123,7 +127,8 @@
       </details>
       <details>
         <summary>也可以用 TestFlight 装</summary>
-        <p>在 Mac App Store 装 TestFlight，用开发者账号的 Apple ID 登录。TestFlight 版在沙盒里，和 .dmg 版是两个 App，登录同一个账号同步记录。</p>
+        <p class="tf-only">在 Mac App Store 装 TestFlight，然后打开 <a href="__TESTFLIGHT_URL__">TestFlight 邀请链接</a>，点「接受」和「安装」。TestFlight 版和 .dmg 版是两个 App。</p>
+        <p class="no-tf-only">在 Mac App Store 装 TestFlight，用开发者账号的 Apple ID 登录。TestFlight 版在沙盒里，和 .dmg 版是两个 App，登录同一个账号同步记录。</p>
       </details>
     </section>
 
@@ -131,24 +136,27 @@
       <h2>iPhone 版</h2>
       <p class="req">iOS 17 以上</p>
 
-      <div class="adhoc-only">
-        <div class="ios-only">
-          <a class="btn" href="itms-services://?action=download-manifest&amp;url=__PAGE_URL__manifest.plist">安装到 iPhone<small>__IPA_SIZE__</small></a>
-          <p class="note">点了以后在弹窗里点「安装」，装好就在主屏上。请用 Safari 打开这个页面。</p>
-        </div>
-        <div class="desktop-only qr-box">
-          <img class="qr" src="qr.svg" alt="这个页面的二维码" onerror="this.remove()">
-          <p>用 iPhone 相机扫一扫，在 iPhone 的 Safari 里打开这个页面，再点「安装到 iPhone」。<br><a href="__PAGE_URL__">__PAGE_URL__</a></p>
-        </div>
-        <p class="note">只有在开发者网站登记过的 iPhone 能装；没登记的会提示“无法安装”。</p>
+      <div class="tf-only stack">
+        <a class="btn" href="__TESTFLIGHT_URL__">用 TestFlight 安装</a>
+        <p class="note">先从 App Store 装 TestFlight，再点上面的按钮，在 TestFlight 里点「接受」和「安装」。有新版本时 TestFlight 会提醒更新。</p>
       </div>
 
-      <div class="no-adhoc-only callout">
+      <div class="adhoc-only ios-only stack">
+        <a class="btn alt" href="itms-services://?action=download-manifest&amp;url=__PAGE_URL__manifest.plist">安装到 iPhone<span class="tf-only">（登记过的设备）</span><small>__IPA_SIZE__</small></a>
+        <p class="note">点了以后在弹窗里点「安装」，装好就在主屏上。只有在开发者网站登记过的 iPhone 能装，请用 Safari 打开这个页面。</p>
+      </div>
+
+      <div class="no-adhoc-only no-tf-only callout">
         网页直接安装还没准备好：要先在苹果开发者网站登记这台 iPhone 的 UDID，再重新编译一次。步骤见
         <a href="__SETUP_URL__#网页直接安装">安装说明</a>。现在可以先用下面的 TestFlight。
       </div>
 
-      <details>
+      <div class="desktop-only qr-box">
+        <img class="qr" src="qr.svg" alt="这个页面的二维码" onerror="this.remove()">
+        <p>用 iPhone 相机扫一扫，在 iPhone 的 Safari 里打开这个页面再安装。<br><a href="__PAGE_URL__">__PAGE_URL__</a></p>
+      </div>
+
+      <details class="no-tf-only">
         <summary>用 TestFlight 装（新版本自动推送）</summary>
         <p>在 App Store 装 TestFlight，用开发者账号的 Apple ID 登录，就能看到 Nimpo。和网页安装的是同一个 App，后装的会替换先装的。</p>
       </details>
@@ -159,7 +167,7 @@
     </section>
   </div>
 
-  <p class="note">两台设备装好后，在 设置 → 账号和同步 里登录同一个账号，学习记录会自动同步。</p>
+  <p class="note">不登录也能完整学习，记录存在这台设备上。在 设置 → 账号和同步 里登录后，iPhone 和 Mac 的记录会自动同步。AI 讲解和陪练要在 设置 → AI 里填自己的 API 密钥。</p>
 
   <footer>
     <a href="__REPO_URL__">源代码</a> · <a href="__REPO_URL__/releases">所有版本</a> · <a href="__SETUP_URL__">安装说明</a>
