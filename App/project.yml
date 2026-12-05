@@ -1,9 +1,8 @@
 # Xcode 工程定义（XcodeGen）。生成工程：cd App && xcodegen generate
 # GitHub Actions 会自动生成并编译；本机装了 Xcode 后也可以直接打开 App/Nimpo.xcodeproj。
 #
-# 自己装到 iPhone 上时只需要改两处：
-#   NIMPO_BUNDLE_ID  —— 改成你自己的，比如 com.你的名字.nimpo（免费 Apple ID 要求全球唯一）
-#   DEVELOPMENT_TEAM —— 你的 Team ID（Xcode → Settings → Accounts 里能看到），用 GitHub 编译不签名时留空
+# NIMPO_BUNDLE_ID  —— 在苹果开发者网站注册的 bundle ID（TestFlight 用的就是它）；换账号时改这里
+# DEVELOPMENT_TEAM —— 用 Xcode 直接装到手机时填你的 Team ID；GitHub 编译时从 Secrets 传进来，这里留空
 
 name: Nimpo
 
@@ -16,7 +15,7 @@ options:
 
 settings:
   base:
-    NIMPO_BUNDLE_ID: com.nimpo.japanese
+    NIMPO_BUNDLE_ID: com.mingshanhe.nimpo
     DEVELOPMENT_TEAM: ""
     # 同步服务器（可选）：GitHub 编译时从仓库的 Secrets 传进来；留空就在 App 的设置里填
     NIMPO_SUPABASE_URL: ""

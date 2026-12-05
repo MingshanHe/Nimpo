@@ -6,7 +6,7 @@ cd "$(dirname "$0")/.."
 
 APP=build/Nimpo.app
 DMG=build/Nimpo.dmg
-[ -d "$APP" ] || { echo "没有 $APP，先运行 scripts/build-mac-app.sh"; exit 1; }
+[ -d "$APP" ] || { echo "没有 ${APP}，先运行 scripts/build-mac-app.sh"; exit 1; }
 
 STAGE=$(mktemp -d)
 trap 'rm -rf "$STAGE"' EXIT

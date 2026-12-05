@@ -63,7 +63,7 @@ scripts/build-mac-app.sh && scripts/make-dmg.sh
       | `APPSTORE_KEY_P8` | 用「文本编辑」打开 `.p8`，全部复制，包括 BEGIN 和 END 两行 |
       | `APPLE_TEAM_ID` | 团队 ID |
 
-    - **Variables** 标签页，用 New repository variable 添加 `NIMPO_BUNDLE_ID`，值是 `<ID>`（放在 Secrets 里也可以）。
+    - bundle ID 不用填到 GitHub：它写在 `App/project.yml` 的 `NIMPO_BUNDLE_ID`（现在是 `com.mingshanhe.nimpo`）。换成别的 bundle ID 时改那一行。
 7. **跑一次**：Actions → Build → Run workflow，或者推送一次代码。成功后，这次运行页面的 Annotations 里会显示「已上传构建 N」。
 8. **在手机上装**：App Store Connect → 你的 App → TestFlight → 内部测试 →「+」新建群组，把自己加进去。iPhone 上从 App Store 装 TestFlight，用同一个 Apple ID 登录，就能看到 Nimpo。上传后苹果要处理 10–30 分钟。
 

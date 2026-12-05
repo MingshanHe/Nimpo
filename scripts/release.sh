@@ -8,7 +8,7 @@
 #
 # 环境变量：
 #   BUILD_NUMBER        构建号，每次上传都必须比上次大（Actions 里用运行次数）
-#   NIMPO_BUNDLE_ID     你在苹果开发者网站注册的 bundle ID；不设时用 com.nimpo.japanese（只能侧载，不能上传）
+#   NIMPO_BUNDLE_ID     可选；不设时用 App/project.yml 里的 NIMPO_BUNDLE_ID
 #   NIMPO_SUPABASE_URL / NIMPO_SUPABASE_ANON_KEY            可选，同步服务器
 #   APPSTORE_KEY_ID / APPSTORE_ISSUER_ID / APPSTORE_KEY_P8 / APPLE_TEAM_ID   上传 TestFlight 用
 set -Eeuo pipefail
@@ -20,6 +20,7 @@ PLATFORM=${1:-}
 ACTION=${2:-}
 # 去掉粘贴时带进来的空格和换行
 BUNDLE_ID=$(printf '%s' "${NIMPO_BUNDLE_ID:-}" | tr -d '[:space:]')
+[ -n "$BUNDLE_ID" ] || BUNDLE_ID=$(awk '/^ *NIMPO_BUNDLE_ID:/ {print $2; exit}' App/project.yml)
 APPLE_TEAM_ID=$(printf '%s' "${APPLE_TEAM_ID:-}" | tr -d '[:space:]')
 APPSTORE_KEY_ID=$(printf '%s' "${APPSTORE_KEY_ID:-}" | tr -d '[:space:]')
 APPSTORE_ISSUER_ID=$(printf '%s' "${APPSTORE_ISSUER_ID:-}" | tr -d '[:space:]')
@@ -36,7 +37,7 @@ case "$PLATFORM" in
 esac
 
 archive() {
-    echo "$NAME  bundle ID: ${BUNDLE_ID:-com.nimpo.japanese（默认）}  构建号: $BUILD_NUMBER"
+    echo "$NAME  bundle ID: ${BUNDLE_ID}  构建号: $BUILD_NUMBER"
     # 用临时签名（-）归档：不需要任何证书，但会把 App Group、沙盒等权限写进签名；
     # 上传时再由苹果云端管理的发布证书换成正式签名。
     scripts/ci-errors.sh xcodebuild archive \
@@ -72,14 +73,13 @@ upload() {
     [ -n "$APPSTORE_ISSUER_ID" ] || missing="$missing APPSTORE_ISSUER_ID"
     [ -n "${APPSTORE_KEY_P8:-}" ] || missing="$missing APPSTORE_KEY_P8"
     [ -n "$APPLE_TEAM_ID" ] || missing="$missing APPLE_TEAM_ID"
-    [ -n "$BUNDLE_ID" ] || missing="$missing NIMPO_BUNDLE_ID"
     if [ -n "$missing" ]; then
-        echo "::notice title=TestFlight（$NAME）::没有上传：还没设置$missing（步骤见 docs/SETUP.md）"
+        echo "::notice title=TestFlight（${NAME}）::没有上传：还没设置${missing}（步骤见 docs/SETUP.md）"
         return 0
     fi
-    echo "::notice title=TestFlight（$NAME）::准备上传：bundle ID ${#BUNDLE_ID} 个字符，Team ID ${#APPLE_TEAM_ID} 个字符，密钥 ID ${#APPSTORE_KEY_ID} 个字符，Issuer ID ${#APPSTORE_ISSUER_ID} 个字符，.p8 共 $(printf '%s\n' "$APPSTORE_KEY_P8" | wc -l | tr -d ' ') 行；归档$( [ -d "$APP" ] && echo 在 || echo 不在)"
+    echo "::notice title=TestFlight（${NAME}）::准备上传：bundle ID ${#BUNDLE_ID} 个字符，Team ID ${#APPLE_TEAM_ID} 个字符，密钥 ID ${#APPSTORE_KEY_ID} 个字符，Issuer ID ${#APPSTORE_ISSUER_ID} 个字符，.p8 共 $(printf '%s\n' "$APPSTORE_KEY_P8" | wc -l | tr -d ' ') 行；归档$( [ -d "$APP" ] && echo 在 || echo 不在)"
     if [ ! -d "$APP" ]; then
-        echo "::error title=TestFlight（$NAME）::找不到归档 $APP（build 里有：$(ls build 2>/dev/null | tr '\n' ' ')）"
+        echo "::error title=TestFlight（${NAME}）::找不到归档 ${APP}（build 里有：$(ls build 2>/dev/null | tr '\n' ' ')）"
         exit 1
     fi
 
@@ -111,7 +111,7 @@ EOF
         -allowProvisioningUpdates \
         -authenticationKeyPath "$key" -authenticationKeyID "$APPSTORE_KEY_ID" -authenticationKeyIssuerID "$APPSTORE_ISSUER_ID"
 
-    echo "::notice title=TestFlight（$NAME）::已上传构建 $BUILD_NUMBER。App Store Connect 处理完（一般 10–30 分钟）后会出现在 TestFlight 里。"
+    echo "::notice title=TestFlight（${NAME}）::已上传构建 ${BUILD_NUMBER}。App Store Connect 处理完（一般 10–30 分钟）后会出现在 TestFlight 里。"
 }
 
 case "$ACTION" in
