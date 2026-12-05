@@ -148,7 +148,7 @@ EOF
     rm -rf "$out" build/Nimpo-adhoc.ipa
     # 描述文件里只包含开发者网站上登记过的设备；一台都没登记时苹果不给建，这里会失败
     if ! export_archive "$opts" "$out"; then
-        echo "::warning title=网页安装版（${NAME}）::没导出来。如果上面说没有设备（no devices），先在开发者网站登记 iPhone 的 UDID，再重新跑一次（步骤见 docs/SETUP.md「网页直接安装」）。"
+        echo "::warning title=网页安装版（${NAME}）::没导出来。如果上面是「Communication with Apple failed」和「No profiles for … were found」，多半是开发者账号里还没登记设备：先登记 iPhone 的 UDID，再重新跑一次（步骤见 docs/SETUP.md「网页直接安装」）。"
         exit 1
     fi
     local ipa
