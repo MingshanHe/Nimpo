@@ -2,6 +2,7 @@
 
 给中文母语者的日语口语和听力 App：每天几个 3 分钟的小单元，按 FSRS-5 排复习，场景从便利店、车站到闲聊。iPhone 和 Mac 共用一套代码，登录后进度同步。
 
+- **下载**：https://mingshanhe.github.io/Nimpo/ （Mac 版 .dmg、iPhone 网页安装）
 - **装和设置**：[docs/SETUP.md](docs/SETUP.md)（Mac 版打包、GitHub 编译 iPhone 版、同步服务器、AI）
 - **课程内容格式**：[Content/README.md](Content/README.md)
 

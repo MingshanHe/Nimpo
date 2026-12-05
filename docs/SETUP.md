@@ -9,10 +9,14 @@
 
 代码推到 GitHub 的 `main` 分支后，Actions 会自动跑 `Build`（大约 15 分钟）：检查课程内容、跑 `NimpoChecks`（排期、规则、两台设备同步、AI 请求格式）、打包 Mac 版、编译 iPhone 版，全部通过后发布到仓库的 **Releases**。
 
-- Mac 版：https://github.com/MingshanHe/Nimpo/releases/latest/download/Nimpo.dmg
-- iPhone 版：https://github.com/MingshanHe/Nimpo/releases/latest/download/Nimpo-unsigned.ipa
+**下载网页：https://mingshanhe.github.io/Nimpo/** ——在 Mac 上打开点「下载 Nimpo.dmg」；在 iPhone 的 Safari 里打开点「安装到 iPhone」（要先登记这台 iPhone，见下面「网页直接安装」）。电脑上打开时 iPhone 版那里有二维码，用 iPhone 相机扫一下就能在手机上打开。
 
-这两个链接永远指向最新一次成功的编译。编译失败时不会发布，错误显示在 Actions 那次运行页面的 Annotations 里。
+也可以直接用这两个链接：
+
+- Mac 版：https://github.com/MingshanHe/Nimpo/releases/latest/download/Nimpo.dmg
+- iPhone 版（给签名工具用）：https://github.com/MingshanHe/Nimpo/releases/latest/download/Nimpo-unsigned.ipa
+
+网页和这两个链接永远指向最新一次成功的编译。编译失败时不会发布，错误显示在 Actions 那次运行页面的 Annotations 里。
 
 仓库现在是**公开**的：别人能看到代码和下载 App，但看不到你的学习记录（在你自己的设备和 Supabase 里）和 AI 密钥（在钥匙串里）。改成私有：仓库 Settings → General → 最下面 Change visibility。私有仓库的 Mac 编译每月只有约 200 分钟免费额度（每次大约用 30 分钟），下载 Releases 也要先登录 GitHub。
 
@@ -78,6 +82,19 @@ TestFlight 版和侧载版的 bundle ID 不同，在手机上是两个 App，本
 装：在 Mac 上从 App Store 装 TestFlight，用同一个 Apple ID 登录，就能看到 Mac 版 Nimpo。内部测试群组里勾了「自动分发」的话，新版本两边都会自动推送。
 
 TestFlight 版的 Mac App 在沙盒里，和 `.dmg` 版是两个 App，本机记录不互通；登录同一个账号同步就行。之后 `.dmg` 版可以删掉。
+
+### 网页直接安装
+
+在 iPhone 的 Safari 里打开下载网页，点「安装到 iPhone」就装好了，不用 TestFlight。前提是上面 TestFlight 的设置已经做好（GitHub 用同一把 API 密钥签名），再把这台 iPhone 登记到开发者账号里，只要做一次：
+
+1. **找到 iPhone 的 UDID**：用数据线把 iPhone 连到 Mac，打开「访达」，左边栏点你的 iPhone（第一次要在手机上点「信任」）。在 iPhone 名字下面那行灰字（型号、容量、电池）上点几下，直到出现「UDID：」，右键 →「拷贝 UDID」。
+2. **登记**：打开 developer.apple.com/account/resources/devices/add（证书、标识符和描述文件 → 设备 →「+」），平台选 iOS，设备名称随便填（比如「我的 iPhone」），设备 ID（UDID）粘贴 → 继续 → 注册。
+3. **重新编译一次**：GitHub 仓库 → Actions → Build → Run workflow（或者推送一次代码）。签名时会把所有登记过的设备写进描述文件，所以登记以后要再编译一次才能装。跑完后网页上会出现「安装到 iPhone」按钮。
+
+- 这样装的 App 和 TestFlight 装的 bundle ID 相同，是同一个 App，后装的会替换先装的，本机记录保留。
+- 有效期约一年（跟着描述文件走）；每次编译都会重签，装新版就续上了。
+- 网页是公开的，但只有登记过的设备能装。一个开发者账号每年最多登记 100 台 iPhone。
+- 没登记或登记后还没重新编译时，网页上会提示怎么登记；Actions 运行页面的 Annotations 里「网页安装版」会提示没导出来，不影响其他下载。
 
 ### 方法 A：在 iPhone 上直接装（AltStore 或 SideStore）
 

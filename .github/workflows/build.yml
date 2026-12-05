@@ -1,6 +1,8 @@
-# 每次推送到 main 都会：跑自检 → 打包 Mac 版（.dmg）→ 编译 iPhone 版（给签名工具用的 .ipa）→ 发布到 Releases；
-# 设置了 App Store Connect 密钥时，iPhone 版和 Mac 版（App Store 沙盒版）还会签名并上传到 TestFlight。
-# 下载：仓库首页右边的 Releases，或者直接用
+# 每次推送到 main 都会：跑自检 → 打包 Mac 版（.dmg）→ 编译 iPhone 版（给签名工具用的 .ipa）→ 发布到 Releases
+# → 更新下载网页（GitHub Pages，https://<用户名>.github.io/<仓库>/）；
+# 设置了 App Store Connect 密钥时，iPhone 版和 Mac 版（App Store 沙盒版）还会签名并上传到 TestFlight，
+# iPhone 版另外签一份「登记设备」版放到下载网页上，登记过的 iPhone 点一下就能装。
+# 下载：上面的网页，仓库首页右边的 Releases，或者直接用
 #   https://github.com/<用户名>/<仓库>/releases/latest/download/Nimpo.dmg
 #   https://github.com/<用户名>/<仓库>/releases/latest/download/Nimpo-unsigned.ipa
 # 编译出错时，错误会显示在这次运行页面的 Annotations 里。
@@ -100,6 +102,28 @@ jobs:
           APPSTORE_KEY_P8: ${{ secrets.APPSTORE_KEY_P8 }}
         run: scripts/release.sh ios upload
 
+      # 登记过的 iPhone 能从下载网页直接装（见 docs/SETUP.md「网页直接安装」）；导不出来不影响别的
+      - name: 导出网页安装版
+        id: adhoc
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        continue-on-error: true
+        env:
+          BUILD_NUMBER: ${{ github.run_number }}
+          NIMPO_BUNDLE_ID: ${{ vars.NIMPO_BUNDLE_ID || secrets.NIMPO_BUNDLE_ID }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          APPSTORE_KEY_ID: ${{ secrets.APPSTORE_KEY_ID }}
+          APPSTORE_ISSUER_ID: ${{ secrets.APPSTORE_ISSUER_ID }}
+          APPSTORE_KEY_P8: ${{ secrets.APPSTORE_KEY_P8 }}
+        run: scripts/release.sh ios adhoc
+
+      - uses: actions/upload-artifact@v4
+        if: steps.adhoc.outcome == 'success'
+        with:
+          name: Nimpo-iOS-adhoc
+          path: build/Nimpo-adhoc.ipa
+          if-no-files-found: ignore
+          retention-days: 30
+
   mac-store:
     name: Mac 版（App Store 沙盒，TestFlight）
     runs-on: macos-15
@@ -162,3 +186,43 @@ jobs:
             --repo "${{ github.repository }}" --target "${{ github.sha }}" --latest \
             --title "Nimpo 第 ${{ github.run_number }} 版" \
             --notes "Mac：下载 Nimpo.dmg，打开后把 Nimpo 拖进「应用程序」。iPhone：下载 Nimpo-unsigned.ipa，用 AltStore / SideStore / Sideloadly 签名安装。说明见 docs/SETUP.md。"
+
+  # 下载网页：Mac 版链到这次的 Release，iPhone 版（网页安装版）放在网页上
+  pages:
+    name: 下载网页
+    needs: [release]
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          path: build
+          merge-multiple: true
+
+      - id: pages
+        uses: actions/configure-pages@v5
+
+      - name: 组装网页
+        env:
+          BUILD_NUMBER: ${{ github.run_number }}
+          REPO: ${{ github.repository }}
+          PAGE_URL: ${{ steps.pages.outputs.base_url }}
+        run: |
+          (sudo apt-get update -qq && sudo apt-get install -y -qq qrencode) >/dev/null 2>&1 || echo "没装上 qrencode，网页上不显示二维码"
+          scripts/make-site.sh
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: build/site
+
+      - id: deploy
+        uses: actions/deploy-pages@v4
