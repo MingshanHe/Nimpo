@@ -1,0 +1,124 @@
+# 每次推送到 main 都会：跑自检 → 打包 Mac 版（.dmg）→ 编译 iPhone 版（不签名的 .ipa）→ 发布到 Releases。
+# 下载：仓库首页右边的 Releases，或者直接用
+#   https://github.com/<用户名>/<仓库>/releases/latest/download/Nimpo.dmg
+#   https://github.com/<用户名>/<仓库>/releases/latest/download/Nimpo-unsigned.ipa
+# 编译出错时，错误会显示在这次运行页面的 Annotations 里。
+name: Build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    name: 自检 + Mac 版
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 选最新的 Xcode
+        run: |
+          latest=$(ls -d /Applications/Xcode_*.app | grep -viE 'beta|release_candidate|_rc' | sort -V | tail -1)
+          sudo xcode-select -s "$latest"
+          xcodebuild -version
+          swift --version
+
+      - name: 课程内容检查
+        run: |
+          python3 tools/course.py validate
+          python3 tools/course.py build
+          # Content/ 改了却没重新 build 时提醒
+          git diff --exit-code Sources/NimpoKit/Resources/Content/course.json
+
+      - name: 自检（课程、排期、规则、同步、AI 请求格式）
+        run: scripts/ci-errors.sh swift run NimpoChecks
+
+      - name: 打包 Mac 版
+        env:
+          NIMPO_SUPABASE_URL: ${{ secrets.NIMPO_SUPABASE_URL }}
+          NIMPO_SUPABASE_ANON_KEY: ${{ secrets.NIMPO_SUPABASE_ANON_KEY }}
+        run: |
+          scripts/ci-errors.sh scripts/build-mac-app.sh
+          scripts/make-dmg.sh
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Nimpo-mac
+          path: build/Nimpo.dmg
+          retention-days: 30
+
+  ios:
+    name: iPhone 版
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 选最新的 Xcode
+        run: |
+          latest=$(ls -d /Applications/Xcode_*.app | grep -viE 'beta|release_candidate|_rc' | sort -V | tail -1)
+          sudo xcode-select -s "$latest"
+          xcodebuild -version
+          xcodebuild -showsdks | grep -i ios || true
+
+      - name: 生成 Xcode 工程
+        run: |
+          brew install xcodegen
+          cd App && xcodegen generate
+
+      - name: 编译 iPhone 版（不签名）
+        env:
+          NIMPO_SUPABASE_URL: ${{ secrets.NIMPO_SUPABASE_URL }}
+          NIMPO_SUPABASE_ANON_KEY: ${{ secrets.NIMPO_SUPABASE_ANON_KEY }}
+        run: |
+          scripts/ci-errors.sh xcodebuild -project App/Nimpo.xcodeproj -scheme Nimpo-iOS -configuration Release \
+            -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build/dd \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            NIMPO_SUPABASE_URL="$NIMPO_SUPABASE_URL" NIMPO_SUPABASE_ANON_KEY="$NIMPO_SUPABASE_ANON_KEY" \
+            build -quiet
+
+      - name: 打成 .ipa
+        run: |
+          mkdir -p build/Payload
+          cp -R build/dd/Build/Products/Release-iphoneos/Nimpo.app build/Payload/
+          cd build && zip -qry Nimpo-unsigned.ipa Payload
+          ls -lh Nimpo-unsigned.ipa
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Nimpo-iOS-unsigned
+          path: build/Nimpo-unsigned.ipa
+          retention-days: 30
+
+      - name: 编译 Mac 版（Xcode 工程，只检查能编译）
+        run: |
+          scripts/ci-errors.sh xcodebuild -project App/Nimpo.xcodeproj -scheme Nimpo-macOS -configuration Debug \
+            -derivedDataPath build/dd-mac CODE_SIGNING_ALLOWED=NO build -quiet
+
+  release:
+    name: 发布到 Releases
+    needs: [checks, ios]
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+
+      - name: 发布
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ls -lh dist
+          gh release create "build-${{ github.run_number }}" dist/Nimpo.dmg dist/Nimpo-unsigned.ipa \
+            --repo "${{ github.repository }}" --target "${{ github.sha }}" --latest \
+            --title "Nimpo 第 ${{ github.run_number }} 版" \
+            --notes "Mac：下载 Nimpo.dmg，打开后把 Nimpo 拖进「应用程序」。iPhone：下载 Nimpo-unsigned.ipa，用 AltStore / SideStore / Sideloadly 签名安装。说明见 docs/SETUP.md。"

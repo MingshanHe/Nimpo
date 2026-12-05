@@ -1,0 +1,141 @@
+# Xcode 工程定义（XcodeGen）。生成工程：cd App && xcodegen generate
+# GitHub Actions 会自动生成并编译；本机装了 Xcode 后也可以直接打开 App/Nimpo.xcodeproj。
+#
+# 自己装到 iPhone 上时只需要改两处：
+#   NIMPO_BUNDLE_ID  —— 改成你自己的，比如 com.你的名字.nimpo（免费 Apple ID 要求全球唯一）
+#   DEVELOPMENT_TEAM —— 你的 Team ID（Xcode → Settings → Accounts 里能看到），用 GitHub 编译不签名时留空
+
+name: Nimpo
+
+options:
+  deploymentTarget:
+    iOS: "17.0"
+    macOS: "14.0"
+  createIntermediateGroups: true
+  developmentLanguage: zh-Hans
+
+settings:
+  base:
+    NIMPO_BUNDLE_ID: com.nimpo.japanese
+    DEVELOPMENT_TEAM: ""
+    # 同步服务器（可选）：GitHub 编译时从仓库的 Secrets 传进来；留空就在 App 的设置里填
+    NIMPO_SUPABASE_URL: ""
+    NIMPO_SUPABASE_ANON_KEY: ""
+    MARKETING_VERSION: "1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    SWIFT_VERSION: "5.0"
+    CODE_SIGN_STYLE: Automatic
+
+packages:
+  Nimpo:
+    path: ..
+
+targets:
+  Nimpo-iOS:
+    type: application
+    platform: iOS
+    sources:
+      - path: iOS
+    dependencies:
+      - package: Nimpo
+        product: NimpoKit
+      - target: NimpoWidget
+    info:
+      path: iOS/Info.plist
+      properties:
+        CFBundleDisplayName: Nimpo 日语
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        CFBundleDevelopmentRegion: zh_CN
+        LSRequiresIPhoneOS: true
+        UILaunchScreen: {}
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: false
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+        UIBackgroundModes:
+          - audio
+        NSMicrophoneUsageDescription: 开口题需要用麦克风听你说日语。
+        NSSpeechRecognitionUsageDescription: 用语音识别判断你说的日语对不对；支持的设备上只在本机识别。
+        CFBundleURLTypes:
+          - CFBundleURLName: com.nimpo.japanese.login
+            CFBundleURLSchemes:
+              - nimpo
+        NimpoAppGroup: group.$(NIMPO_BUNDLE_ID)
+        NimpoSupabaseURL: $(NIMPO_SUPABASE_URL)
+        NimpoSupabaseAnonKey: $(NIMPO_SUPABASE_ANON_KEY)
+        ITSAppUsesNonExemptEncryption: false
+    entitlements:
+      path: iOS/Nimpo.entitlements
+      properties:
+        com.apple.security.application-groups:
+          - group.$(NIMPO_BUNDLE_ID)
+    settings:
+      base:
+        PRODUCT_NAME: Nimpo
+        PRODUCT_BUNDLE_IDENTIFIER: $(NIMPO_BUNDLE_ID)
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        TARGETED_DEVICE_FAMILY: "1"
+        INFOPLIST_EXPAND_BUILD_SETTINGS: YES
+    scheme:
+      testTargets: []
+
+  NimpoWidget:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: Widget
+    info:
+      path: Widget/Info.plist
+      properties:
+        CFBundleDisplayName: Nimpo
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+        NimpoAppGroup: group.$(NIMPO_BUNDLE_ID)
+    entitlements:
+      path: Widget/NimpoWidget.entitlements
+      properties:
+        com.apple.security.application-groups:
+          - group.$(NIMPO_BUNDLE_ID)
+    settings:
+      base:
+        PRODUCT_NAME: NimpoWidget
+        PRODUCT_BUNDLE_IDENTIFIER: $(NIMPO_BUNDLE_ID).widget
+        TARGETED_DEVICE_FAMILY: "1"
+        SKIP_INSTALL: YES
+        INFOPLIST_EXPAND_BUILD_SETTINGS: YES
+
+  # Mac 版平时用 scripts/build-mac-app.sh 打包；这里也能用 Xcode 编译（比如以后想用开发者证书签名）。
+  Nimpo-macOS:
+    type: application
+    platform: macOS
+    sources:
+      - path: ../Sources/NimpoMac
+    dependencies:
+      - package: Nimpo
+        product: NimpoKit
+    info:
+      path: macOS/Info.plist
+      properties:
+        CFBundleName: Nimpo
+        CFBundleDisplayName: Nimpo 日语
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        CFBundleDevelopmentRegion: zh_CN
+        LSApplicationCategoryType: public.app-category.education
+        NSMicrophoneUsageDescription: 开口题需要用麦克风听你说日语。
+        NSSpeechRecognitionUsageDescription: 用语音识别判断你说的日语对不对；支持的设备上只在本机识别。
+        CFBundleURLTypes:
+          - CFBundleURLName: com.nimpo.japanese.login
+            CFBundleURLSchemes:
+              - nimpo
+    settings:
+      base:
+        PRODUCT_NAME: Nimpo
+        PRODUCT_BUNDLE_IDENTIFIER: $(NIMPO_BUNDLE_ID)
+        ENABLE_HARDENED_RUNTIME: NO
+        INFOPLIST_EXPAND_BUILD_SETTINGS: YES
+    scheme:
+      testTargets: []

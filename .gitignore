@@ -1,0 +1,17 @@
+.build/
+.swiftpm/
+build/
+DerivedData/
+*.xcodeproj/
+xcuserdata/
+.DS_Store
+Config/Secrets.json
+*.local.json
+__pycache__/
+.venv/
+# XcodeGen 生成的文件
+App/iOS/Info.plist
+App/iOS/Nimpo.entitlements
+App/Widget/Info.plist
+App/Widget/NimpoWidget.entitlements
+App/macOS/Info.plist

@@ -1,0 +1,1666 @@
+[
+ {
+  "id": "kana-h-a",
+  "char": "あ",
+  "romaji": "a",
+  "script": "hiragana",
+  "row": "a",
+  "group": "basic"
+ },
+ {
+  "id": "kana-h-i",
+  "char": "い",
+  "romaji": "i",
+  "script": "hiragana",
+  "row": "a",
+  "group": "basic"
+ },
+ {
+  "id": "kana-h-u",
+  "char": "う",
+  "romaji": "u",
+  "script": "hiragana",
+  "row": "a",
+  "group": "basic"
+ },
+ {
+  "id": "kana-h-e",
+  "char": "え",
+  "romaji": "e",
+  "script": "hiragana",
+  "row": "a",
+  "group": "basic"
+ },
+ {
+  "id": "kana-h-o",
+  "char": "お",
+  "romaji": "o",
+  "script": "hiragana",
+  "row": "a",
+  "group": "basic"
+ },
+ {
+  "id": "kana-h-ka",
+  "char": "か",
+  "romaji": "ka",
+  "script": "hiragana",
+  "row": "k",
+  "group": "basic"
+ },
+ {
+  "id": "kana-h-ki",
+  "char": "き",
+  "romaji": "ki",
+  "script": "hiragana",
+  "row": "k",
+  "group": "basic"
+ },
+ {
+  "id": "kana-h-ku",
+  "char": "く",
+  "romaji": "ku",
+  "script": "hiragana",
+  "row": "k",
+  "group": "basic"
+ },
+ {
+  "id": "kana-h-ke",
+  "char": "け",
+  "romaji": "ke",
+  "script": "hiragana",
+  "row": "k",
+  "group": "basic"
+ },
+ {
+  "id": "kana-h-ko",
+  "char": "こ",
+  "romaji": "ko",
+  "script": "hiragana",
+  "row": "k",
+  "group": "basic"
+ },
+ {
+  "id": "kana-h-sa",
+  "char": "さ",
+  "romaji": "sa",
+  "script": "hiragana",
+  "row": "s",
+  "group": "basic"
+ },
+ {
+  "id": "kana-h-shi",
+  "char": "し",
+  "romaji": "shi",
+  "script": "hiragana",
+  "row": "s",
+  "group": "basic"
+ },
+ {
+  "id": "kana-h-su",
+  "char": "す",
+  "romaji": "su",
+  "script": "hiragana",
+  "row": "s",
+  "group": "basic"
+ },
+ {
+  "id": "kana-h-se",
+  "char": "せ",
+  "romaji": "se",
+  "script": "hiragana",
+  "row": "s",
+  "group": "basic"
+ },
+ {
+  "id": "kana-h-so",
+  "char": "そ",
+  "romaji": "so",
+  "script": "hiragana",
+  "row": "s",
+  "group": "basic"
+ },
+ {
+  "id": "kana-h-ta",
+  "char": "た",
+  "romaji": "ta",
+  "script": "hiragana",
+  "row": "t",
+  "group": "basic"
+ },
+ {
+  "id": "kana-h-chi",
+  "char": "ち",
+  "romaji": "chi",
+  "script": "hiragana",
+  "row": "t",
+  "group": "basic"
+ },
+ {
+  "id": "kana-h-tsu",
+  "char": "つ",
+  "romaji": "tsu",
+  "script": "hiragana",
+  "row": "t",
+  "group": "basic"
+ },
+ {
+  "id": "kana-h-te",
+  "char": "て",
+  "romaji": "te",
+  "script": "hiragana",
+  "row": "t",
+  "group": "basic"
+ },
+ {
+  "id": "kana-h-to",
+  "char": "と",
+  "romaji": "to",
+  "script": "hiragana",
+  "row": "t",
+  "group": "basic"
+ },
+ {
+  "id": "kana-h-na",
+  "char": "な",
+  "romaji": "na",
+  "script": "hiragana",
+  "row": "n",
+  "group": "basic"
+ },
+ {
+  "id": "kana-h-ni",
+  "char": "に",
+  "romaji": "ni",
+  "script": "hiragana",
+  "row": "n",
+  "group": "basic"
+ },
+ {
+  "id": "kana-h-nu",
+  "char": "ぬ",
+  "romaji": "nu",
+  "script": "hiragana",
+  "row": "n",
+  "group": "basic"
+ },
+ {
+  "id": "kana-h-ne",
+  "char": "ね",
+  "romaji": "ne",
+  "script": "hiragana",
+  "row": "n",
+  "group": "basic"
+ },
+ {
+  "id": "kana-h-no",
+  "char": "の",
+  "romaji": "no",
+  "script": "hiragana",
+  "row": "n",
+  "group": "basic"
+ },
+ {
+  "id": "kana-h-ha",
+  "char": "は",
+  "romaji": "ha",
+  "script": "hiragana",
+  "row": "h",
+  "group": "basic"
+ },
+ {
+  "id": "kana-h-hi",
+  "char": "ひ",
+  "romaji": "hi",
+  "script": "hiragana",
+  "row": "h",
+  "group": "basic"
+ },
+ {
+  "id": "kana-h-fu",
+  "char": "ふ",
+  "romaji": "fu",
+  "script": "hiragana",
+  "row": "h",
+  "group": "basic"
+ },
+ {
+  "id": "kana-h-he",
+  "char": "へ",
+  "romaji": "he",
+  "script": "hiragana",
+  "row": "h",
+  "group": "basic"
+ },
+ {
+  "id": "kana-h-ho",
+  "char": "ほ",
+  "romaji": "ho",
+  "script": "hiragana",
+  "row": "h",
+  "group": "basic"
+ },
+ {
+  "id": "kana-h-ma",
+  "char": "ま",
+  "romaji": "ma",
+  "script": "hiragana",
+  "row": "m",
+  "group": "basic"
+ },
+ {
+  "id": "kana-h-mi",
+  "char": "み",
+  "romaji": "mi",
+  "script": "hiragana",
+  "row": "m",
+  "group": "basic"
+ },
+ {
+  "id": "kana-h-mu",
+  "char": "む",
+  "romaji": "mu",
+  "script": "hiragana",
+  "row": "m",
+  "group": "basic"
+ },
+ {
+  "id": "kana-h-me",
+  "char": "め",
+  "romaji": "me",
+  "script": "hiragana",
+  "row": "m",
+  "group": "basic"
+ },
+ {
+  "id": "kana-h-mo",
+  "char": "も",
+  "romaji": "mo",
+  "script": "hiragana",
+  "row": "m",
+  "group": "basic"
+ },
+ {
+  "id": "kana-h-ya",
+  "char": "や",
+  "romaji": "ya",
+  "script": "hiragana",
+  "row": "y",
+  "group": "basic"
+ },
+ {
+  "id": "kana-h-yu",
+  "char": "ゆ",
+  "romaji": "yu",
+  "script": "hiragana",
+  "row": "y",
+  "group": "basic"
+ },
+ {
+  "id": "kana-h-yo",
+  "char": "よ",
+  "romaji": "yo",
+  "script": "hiragana",
+  "row": "y",
+  "group": "basic"
+ },
+ {
+  "id": "kana-h-ra",
+  "char": "ら",
+  "romaji": "ra",
+  "script": "hiragana",
+  "row": "r",
+  "group": "basic"
+ },
+ {
+  "id": "kana-h-ri",
+  "char": "り",
+  "romaji": "ri",
+  "script": "hiragana",
+  "row": "r",
+  "group": "basic"
+ },
+ {
+  "id": "kana-h-ru",
+  "char": "る",
+  "romaji": "ru",
+  "script": "hiragana",
+  "row": "r",
+  "group": "basic"
+ },
+ {
+  "id": "kana-h-re",
+  "char": "れ",
+  "romaji": "re",
+  "script": "hiragana",
+  "row": "r",
+  "group": "basic"
+ },
+ {
+  "id": "kana-h-ro",
+  "char": "ろ",
+  "romaji": "ro",
+  "script": "hiragana",
+  "row": "r",
+  "group": "basic"
+ },
+ {
+  "id": "kana-h-wa",
+  "char": "わ",
+  "romaji": "wa",
+  "script": "hiragana",
+  "row": "w",
+  "group": "basic"
+ },
+ {
+  "id": "kana-h-wo",
+  "char": "を",
+  "romaji": "wo",
+  "script": "hiragana",
+  "row": "w",
+  "group": "basic"
+ },
+ {
+  "id": "kana-h-n",
+  "char": "ん",
+  "romaji": "n",
+  "script": "hiragana",
+  "row": "nn",
+  "group": "basic"
+ },
+ {
+  "id": "kana-h-ga",
+  "char": "が",
+  "romaji": "ga",
+  "script": "hiragana",
+  "row": "g",
+  "group": "voiced"
+ },
+ {
+  "id": "kana-h-gi",
+  "char": "ぎ",
+  "romaji": "gi",
+  "script": "hiragana",
+  "row": "g",
+  "group": "voiced"
+ },
+ {
+  "id": "kana-h-gu",
+  "char": "ぐ",
+  "romaji": "gu",
+  "script": "hiragana",
+  "row": "g",
+  "group": "voiced"
+ },
+ {
+  "id": "kana-h-ge",
+  "char": "げ",
+  "romaji": "ge",
+  "script": "hiragana",
+  "row": "g",
+  "group": "voiced"
+ },
+ {
+  "id": "kana-h-go",
+  "char": "ご",
+  "romaji": "go",
+  "script": "hiragana",
+  "row": "g",
+  "group": "voiced"
+ },
+ {
+  "id": "kana-h-za",
+  "char": "ざ",
+  "romaji": "za",
+  "script": "hiragana",
+  "row": "z",
+  "group": "voiced"
+ },
+ {
+  "id": "kana-h-ji",
+  "char": "じ",
+  "romaji": "ji",
+  "script": "hiragana",
+  "row": "z",
+  "group": "voiced"
+ },
+ {
+  "id": "kana-h-zu",
+  "char": "ず",
+  "romaji": "zu",
+  "script": "hiragana",
+  "row": "z",
+  "group": "voiced"
+ },
+ {
+  "id": "kana-h-ze",
+  "char": "ぜ",
+  "romaji": "ze",
+  "script": "hiragana",
+  "row": "z",
+  "group": "voiced"
+ },
+ {
+  "id": "kana-h-zo",
+  "char": "ぞ",
+  "romaji": "zo",
+  "script": "hiragana",
+  "row": "z",
+  "group": "voiced"
+ },
+ {
+  "id": "kana-h-da",
+  "char": "だ",
+  "romaji": "da",
+  "script": "hiragana",
+  "row": "d",
+  "group": "voiced"
+ },
+ {
+  "id": "kana-h-ji-d",
+  "char": "ぢ",
+  "romaji": "ji",
+  "script": "hiragana",
+  "row": "d",
+  "group": "voiced"
+ },
+ {
+  "id": "kana-h-zu-d",
+  "char": "づ",
+  "romaji": "zu",
+  "script": "hiragana",
+  "row": "d",
+  "group": "voiced"
+ },
+ {
+  "id": "kana-h-de",
+  "char": "で",
+  "romaji": "de",
+  "script": "hiragana",
+  "row": "d",
+  "group": "voiced"
+ },
+ {
+  "id": "kana-h-do",
+  "char": "ど",
+  "romaji": "do",
+  "script": "hiragana",
+  "row": "d",
+  "group": "voiced"
+ },
+ {
+  "id": "kana-h-ba",
+  "char": "ば",
+  "romaji": "ba",
+  "script": "hiragana",
+  "row": "b",
+  "group": "voiced"
+ },
+ {
+  "id": "kana-h-bi",
+  "char": "び",
+  "romaji": "bi",
+  "script": "hiragana",
+  "row": "b",
+  "group": "voiced"
+ },
+ {
+  "id": "kana-h-bu",
+  "char": "ぶ",
+  "romaji": "bu",
+  "script": "hiragana",
+  "row": "b",
+  "group": "voiced"
+ },
+ {
+  "id": "kana-h-be",
+  "char": "べ",
+  "romaji": "be",
+  "script": "hiragana",
+  "row": "b",
+  "group": "voiced"
+ },
+ {
+  "id": "kana-h-bo",
+  "char": "ぼ",
+  "romaji": "bo",
+  "script": "hiragana",
+  "row": "b",
+  "group": "voiced"
+ },
+ {
+  "id": "kana-h-pa",
+  "char": "ぱ",
+  "romaji": "pa",
+  "script": "hiragana",
+  "row": "p",
+  "group": "voiced"
+ },
+ {
+  "id": "kana-h-pi",
+  "char": "ぴ",
+  "romaji": "pi",
+  "script": "hiragana",
+  "row": "p",
+  "group": "voiced"
+ },
+ {
+  "id": "kana-h-pu",
+  "char": "ぷ",
+  "romaji": "pu",
+  "script": "hiragana",
+  "row": "p",
+  "group": "voiced"
+ },
+ {
+  "id": "kana-h-pe",
+  "char": "ぺ",
+  "romaji": "pe",
+  "script": "hiragana",
+  "row": "p",
+  "group": "voiced"
+ },
+ {
+  "id": "kana-h-po",
+  "char": "ぽ",
+  "romaji": "po",
+  "script": "hiragana",
+  "row": "p",
+  "group": "voiced"
+ },
+ {
+  "id": "kana-h-kya",
+  "char": "きゃ",
+  "romaji": "kya",
+  "script": "hiragana",
+  "row": "yoon-k",
+  "group": "yoon"
+ },
+ {
+  "id": "kana-h-kyu",
+  "char": "きゅ",
+  "romaji": "kyu",
+  "script": "hiragana",
+  "row": "yoon-k",
+  "group": "yoon"
+ },
+ {
+  "id": "kana-h-kyo",
+  "char": "きょ",
+  "romaji": "kyo",
+  "script": "hiragana",
+  "row": "yoon-k",
+  "group": "yoon"
+ },
+ {
+  "id": "kana-h-sha",
+  "char": "しゃ",
+  "romaji": "sha",
+  "script": "hiragana",
+  "row": "yoon-sh",
+  "group": "yoon"
+ },
+ {
+  "id": "kana-h-shu",
+  "char": "しゅ",
+  "romaji": "shu",
+  "script": "hiragana",
+  "row": "yoon-sh",
+  "group": "yoon"
+ },
+ {
+  "id": "kana-h-sho",
+  "char": "しょ",
+  "romaji": "sho",
+  "script": "hiragana",
+  "row": "yoon-sh",
+  "group": "yoon"
+ },
+ {
+  "id": "kana-h-cha",
+  "char": "ちゃ",
+  "romaji": "cha",
+  "script": "hiragana",
+  "row": "yoon-ch",
+  "group": "yoon"
+ },
+ {
+  "id": "kana-h-chu",
+  "char": "ちゅ",
+  "romaji": "chu",
+  "script": "hiragana",
+  "row": "yoon-ch",
+  "group": "yoon"
+ },
+ {
+  "id": "kana-h-cho",
+  "char": "ちょ",
+  "romaji": "cho",
+  "script": "hiragana",
+  "row": "yoon-ch",
+  "group": "yoon"
+ },
+ {
+  "id": "kana-h-nya",
+  "char": "にゃ",
+  "romaji": "nya",
+  "script": "hiragana",
+  "row": "yoon-n",
+  "group": "yoon"
+ },
+ {
+  "id": "kana-h-nyu",
+  "char": "にゅ",
+  "romaji": "nyu",
+  "script": "hiragana",
+  "row": "yoon-n",
+  "group": "yoon"
+ },
+ {
+  "id": "kana-h-nyo",
+  "char": "にょ",
+  "romaji": "nyo",
+  "script": "hiragana",
+  "row": "yoon-n",
+  "group": "yoon"
+ },
+ {
+  "id": "kana-h-hya",
+  "char": "ひゃ",
+  "romaji": "hya",
+  "script": "hiragana",
+  "row": "yoon-h",
+  "group": "yoon"
+ },
+ {
+  "id": "kana-h-hyu",
+  "char": "ひゅ",
+  "romaji": "hyu",
+  "script": "hiragana",
+  "row": "yoon-h",
+  "group": "yoon"
+ },
+ {
+  "id": "kana-h-hyo",
+  "char": "ひょ",
+  "romaji": "hyo",
+  "script": "hiragana",
+  "row": "yoon-h",
+  "group": "yoon"
+ },
+ {
+  "id": "kana-h-mya",
+  "char": "みゃ",
+  "romaji": "mya",
+  "script": "hiragana",
+  "row": "yoon-m",
+  "group": "yoon"
+ },
+ {
+  "id": "kana-h-myu",
+  "char": "みゅ",
+  "romaji": "myu",
+  "script": "hiragana",
+  "row": "yoon-m",
+  "group": "yoon"
+ },
+ {
+  "id": "kana-h-myo",
+  "char": "みょ",
+  "romaji": "myo",
+  "script": "hiragana",
+  "row": "yoon-m",
+  "group": "yoon"
+ },
+ {
+  "id": "kana-h-rya",
+  "char": "りゃ",
+  "romaji": "rya",
+  "script": "hiragana",
+  "row": "yoon-r",
+  "group": "yoon"
+ },
+ {
+  "id": "kana-h-ryu",
+  "char": "りゅ",
+  "romaji": "ryu",
+  "script": "hiragana",
+  "row": "yoon-r",
+  "group": "yoon"
+ },
+ {
+  "id": "kana-h-ryo",
+  "char": "りょ",
+  "romaji": "ryo",
+  "script": "hiragana",
+  "row": "yoon-r",
+  "group": "yoon"
+ },
+ {
+  "id": "kana-h-gya",
+  "char": "ぎゃ",
+  "romaji": "gya",
+  "script": "hiragana",
+  "row": "yoon-g",
+  "group": "yoon"
+ },
+ {
+  "id": "kana-h-gyu",
+  "char": "ぎゅ",
+  "romaji": "gyu",
+  "script": "hiragana",
+  "row": "yoon-g",
+  "group": "yoon"
+ },
+ {
+  "id": "kana-h-gyo",
+  "char": "ぎょ",
+  "romaji": "gyo",
+  "script": "hiragana",
+  "row": "yoon-g",
+  "group": "yoon"
+ },
+ {
+  "id": "kana-h-ja",
+  "char": "じゃ",
+  "romaji": "ja",
+  "script": "hiragana",
+  "row": "yoon-j",
+  "group": "yoon"
+ },
+ {
+  "id": "kana-h-ju",
+  "char": "じゅ",
+  "romaji": "ju",
+  "script": "hiragana",
+  "row": "yoon-j",
+  "group": "yoon"
+ },
+ {
+  "id": "kana-h-jo",
+  "char": "じょ",
+  "romaji": "jo",
+  "script": "hiragana",
+  "row": "yoon-j",
+  "group": "yoon"
+ },
+ {
+  "id": "kana-h-bya",
+  "char": "びゃ",
+  "romaji": "bya",
+  "script": "hiragana",
+  "row": "yoon-b",
+  "group": "yoon"
+ },
+ {
+  "id": "kana-h-byu",
+  "char": "びゅ",
+  "romaji": "byu",
+  "script": "hiragana",
+  "row": "yoon-b",
+  "group": "yoon"
+ },
+ {
+  "id": "kana-h-byo",
+  "char": "びょ",
+  "romaji": "byo",
+  "script": "hiragana",
+  "row": "yoon-b",
+  "group": "yoon"
+ },
+ {
+  "id": "kana-h-pya",
+  "char": "ぴゃ",
+  "romaji": "pya",
+  "script": "hiragana",
+  "row": "yoon-p",
+  "group": "yoon"
+ },
+ {
+  "id": "kana-h-pyu",
+  "char": "ぴゅ",
+  "romaji": "pyu",
+  "script": "hiragana",
+  "row": "yoon-p",
+  "group": "yoon"
+ },
+ {
+  "id": "kana-h-pyo",
+  "char": "ぴょ",
+  "romaji": "pyo",
+  "script": "hiragana",
+  "row": "yoon-p",
+  "group": "yoon"
+ },
+ {
+  "id": "kana-k-a",
+  "char": "ア",
+  "romaji": "a",
+  "script": "katakana",
+  "row": "a",
+  "group": "basic"
+ },
+ {
+  "id": "kana-k-i",
+  "char": "イ",
+  "romaji": "i",
+  "script": "katakana",
+  "row": "a",
+  "group": "basic"
+ },
+ {
+  "id": "kana-k-u",
+  "char": "ウ",
+  "romaji": "u",
+  "script": "katakana",
+  "row": "a",
+  "group": "basic"
+ },
+ {
+  "id": "kana-k-e",
+  "char": "エ",
+  "romaji": "e",
+  "script": "katakana",
+  "row": "a",
+  "group": "basic"
+ },
+ {
+  "id": "kana-k-o",
+  "char": "オ",
+  "romaji": "o",
+  "script": "katakana",
+  "row": "a",
+  "group": "basic"
+ },
+ {
+  "id": "kana-k-ka",
+  "char": "カ",
+  "romaji": "ka",
+  "script": "katakana",
+  "row": "k",
+  "group": "basic"
+ },
+ {
+  "id": "kana-k-ki",
+  "char": "キ",
+  "romaji": "ki",
+  "script": "katakana",
+  "row": "k",
+  "group": "basic"
+ },
+ {
+  "id": "kana-k-ku",
+  "char": "ク",
+  "romaji": "ku",
+  "script": "katakana",
+  "row": "k",
+  "group": "basic"
+ },
+ {
+  "id": "kana-k-ke",
+  "char": "ケ",
+  "romaji": "ke",
+  "script": "katakana",
+  "row": "k",
+  "group": "basic"
+ },
+ {
+  "id": "kana-k-ko",
+  "char": "コ",
+  "romaji": "ko",
+  "script": "katakana",
+  "row": "k",
+  "group": "basic"
+ },
+ {
+  "id": "kana-k-sa",
+  "char": "サ",
+  "romaji": "sa",
+  "script": "katakana",
+  "row": "s",
+  "group": "basic"
+ },
+ {
+  "id": "kana-k-shi",
+  "char": "シ",
+  "romaji": "shi",
+  "script": "katakana",
+  "row": "s",
+  "group": "basic"
+ },
+ {
+  "id": "kana-k-su",
+  "char": "ス",
+  "romaji": "su",
+  "script": "katakana",
+  "row": "s",
+  "group": "basic"
+ },
+ {
+  "id": "kana-k-se",
+  "char": "セ",
+  "romaji": "se",
+  "script": "katakana",
+  "row": "s",
+  "group": "basic"
+ },
+ {
+  "id": "kana-k-so",
+  "char": "ソ",
+  "romaji": "so",
+  "script": "katakana",
+  "row": "s",
+  "group": "basic"
+ },
+ {
+  "id": "kana-k-ta",
+  "char": "タ",
+  "romaji": "ta",
+  "script": "katakana",
+  "row": "t",
+  "group": "basic"
+ },
+ {
+  "id": "kana-k-chi",
+  "char": "チ",
+  "romaji": "chi",
+  "script": "katakana",
+  "row": "t",
+  "group": "basic"
+ },
+ {
+  "id": "kana-k-tsu",
+  "char": "ツ",
+  "romaji": "tsu",
+  "script": "katakana",
+  "row": "t",
+  "group": "basic"
+ },
+ {
+  "id": "kana-k-te",
+  "char": "テ",
+  "romaji": "te",
+  "script": "katakana",
+  "row": "t",
+  "group": "basic"
+ },
+ {
+  "id": "kana-k-to",
+  "char": "ト",
+  "romaji": "to",
+  "script": "katakana",
+  "row": "t",
+  "group": "basic"
+ },
+ {
+  "id": "kana-k-na",
+  "char": "ナ",
+  "romaji": "na",
+  "script": "katakana",
+  "row": "n",
+  "group": "basic"
+ },
+ {
+  "id": "kana-k-ni",
+  "char": "ニ",
+  "romaji": "ni",
+  "script": "katakana",
+  "row": "n",
+  "group": "basic"
+ },
+ {
+  "id": "kana-k-nu",
+  "char": "ヌ",
+  "romaji": "nu",
+  "script": "katakana",
+  "row": "n",
+  "group": "basic"
+ },
+ {
+  "id": "kana-k-ne",
+  "char": "ネ",
+  "romaji": "ne",
+  "script": "katakana",
+  "row": "n",
+  "group": "basic"
+ },
+ {
+  "id": "kana-k-no",
+  "char": "ノ",
+  "romaji": "no",
+  "script": "katakana",
+  "row": "n",
+  "group": "basic"
+ },
+ {
+  "id": "kana-k-ha",
+  "char": "ハ",
+  "romaji": "ha",
+  "script": "katakana",
+  "row": "h",
+  "group": "basic"
+ },
+ {
+  "id": "kana-k-hi",
+  "char": "ヒ",
+  "romaji": "hi",
+  "script": "katakana",
+  "row": "h",
+  "group": "basic"
+ },
+ {
+  "id": "kana-k-fu",
+  "char": "フ",
+  "romaji": "fu",
+  "script": "katakana",
+  "row": "h",
+  "group": "basic"
+ },
+ {
+  "id": "kana-k-he",
+  "char": "ヘ",
+  "romaji": "he",
+  "script": "katakana",
+  "row": "h",
+  "group": "basic"
+ },
+ {
+  "id": "kana-k-ho",
+  "char": "ホ",
+  "romaji": "ho",
+  "script": "katakana",
+  "row": "h",
+  "group": "basic"
+ },
+ {
+  "id": "kana-k-ma",
+  "char": "マ",
+  "romaji": "ma",
+  "script": "katakana",
+  "row": "m",
+  "group": "basic"
+ },
+ {
+  "id": "kana-k-mi",
+  "char": "ミ",
+  "romaji": "mi",
+  "script": "katakana",
+  "row": "m",
+  "group": "basic"
+ },
+ {
+  "id": "kana-k-mu",
+  "char": "ム",
+  "romaji": "mu",
+  "script": "katakana",
+  "row": "m",
+  "group": "basic"
+ },
+ {
+  "id": "kana-k-me",
+  "char": "メ",
+  "romaji": "me",
+  "script": "katakana",
+  "row": "m",
+  "group": "basic"
+ },
+ {
+  "id": "kana-k-mo",
+  "char": "モ",
+  "romaji": "mo",
+  "script": "katakana",
+  "row": "m",
+  "group": "basic"
+ },
+ {
+  "id": "kana-k-ya",
+  "char": "ヤ",
+  "romaji": "ya",
+  "script": "katakana",
+  "row": "y",
+  "group": "basic"
+ },
+ {
+  "id": "kana-k-yu",
+  "char": "ユ",
+  "romaji": "yu",
+  "script": "katakana",
+  "row": "y",
+  "group": "basic"
+ },
+ {
+  "id": "kana-k-yo",
+  "char": "ヨ",
+  "romaji": "yo",
+  "script": "katakana",
+  "row": "y",
+  "group": "basic"
+ },
+ {
+  "id": "kana-k-ra",
+  "char": "ラ",
+  "romaji": "ra",
+  "script": "katakana",
+  "row": "r",
+  "group": "basic"
+ },
+ {
+  "id": "kana-k-ri",
+  "char": "リ",
+  "romaji": "ri",
+  "script": "katakana",
+  "row": "r",
+  "group": "basic"
+ },
+ {
+  "id": "kana-k-ru",
+  "char": "ル",
+  "romaji": "ru",
+  "script": "katakana",
+  "row": "r",
+  "group": "basic"
+ },
+ {
+  "id": "kana-k-re",
+  "char": "レ",
+  "romaji": "re",
+  "script": "katakana",
+  "row": "r",
+  "group": "basic"
+ },
+ {
+  "id": "kana-k-ro",
+  "char": "ロ",
+  "romaji": "ro",
+  "script": "katakana",
+  "row": "r",
+  "group": "basic"
+ },
+ {
+  "id": "kana-k-wa",
+  "char": "ワ",
+  "romaji": "wa",
+  "script": "katakana",
+  "row": "w",
+  "group": "basic"
+ },
+ {
+  "id": "kana-k-wo",
+  "char": "ヲ",
+  "romaji": "wo",
+  "script": "katakana",
+  "row": "w",
+  "group": "basic"
+ },
+ {
+  "id": "kana-k-n",
+  "char": "ン",
+  "romaji": "n",
+  "script": "katakana",
+  "row": "nn",
+  "group": "basic"
+ },
+ {
+  "id": "kana-k-ga",
+  "char": "ガ",
+  "romaji": "ga",
+  "script": "katakana",
+  "row": "g",
+  "group": "voiced"
+ },
+ {
+  "id": "kana-k-gi",
+  "char": "ギ",
+  "romaji": "gi",
+  "script": "katakana",
+  "row": "g",
+  "group": "voiced"
+ },
+ {
+  "id": "kana-k-gu",
+  "char": "グ",
+  "romaji": "gu",
+  "script": "katakana",
+  "row": "g",
+  "group": "voiced"
+ },
+ {
+  "id": "kana-k-ge",
+  "char": "ゲ",
+  "romaji": "ge",
+  "script": "katakana",
+  "row": "g",
+  "group": "voiced"
+ },
+ {
+  "id": "kana-k-go",
+  "char": "ゴ",
+  "romaji": "go",
+  "script": "katakana",
+  "row": "g",
+  "group": "voiced"
+ },
+ {
+  "id": "kana-k-za",
+  "char": "ザ",
+  "romaji": "za",
+  "script": "katakana",
+  "row": "z",
+  "group": "voiced"
+ },
+ {
+  "id": "kana-k-ji",
+  "char": "ジ",
+  "romaji": "ji",
+  "script": "katakana",
+  "row": "z",
+  "group": "voiced"
+ },
+ {
+  "id": "kana-k-zu",
+  "char": "ズ",
+  "romaji": "zu",
+  "script": "katakana",
+  "row": "z",
+  "group": "voiced"
+ },
+ {
+  "id": "kana-k-ze",
+  "char": "ゼ",
+  "romaji": "ze",
+  "script": "katakana",
+  "row": "z",
+  "group": "voiced"
+ },
+ {
+  "id": "kana-k-zo",
+  "char": "ゾ",
+  "romaji": "zo",
+  "script": "katakana",
+  "row": "z",
+  "group": "voiced"
+ },
+ {
+  "id": "kana-k-da",
+  "char": "ダ",
+  "romaji": "da",
+  "script": "katakana",
+  "row": "d",
+  "group": "voiced"
+ },
+ {
+  "id": "kana-k-ji-d",
+  "char": "ヂ",
+  "romaji": "ji",
+  "script": "katakana",
+  "row": "d",
+  "group": "voiced"
+ },
+ {
+  "id": "kana-k-zu-d",
+  "char": "ヅ",
+  "romaji": "zu",
+  "script": "katakana",
+  "row": "d",
+  "group": "voiced"
+ },
+ {
+  "id": "kana-k-de",
+  "char": "デ",
+  "romaji": "de",
+  "script": "katakana",
+  "row": "d",
+  "group": "voiced"
+ },
+ {
+  "id": "kana-k-do",
+  "char": "ド",
+  "romaji": "do",
+  "script": "katakana",
+  "row": "d",
+  "group": "voiced"
+ },
+ {
+  "id": "kana-k-ba",
+  "char": "バ",
+  "romaji": "ba",
+  "script": "katakana",
+  "row": "b",
+  "group": "voiced"
+ },
+ {
+  "id": "kana-k-bi",
+  "char": "ビ",
+  "romaji": "bi",
+  "script": "katakana",
+  "row": "b",
+  "group": "voiced"
+ },
+ {
+  "id": "kana-k-bu",
+  "char": "ブ",
+  "romaji": "bu",
+  "script": "katakana",
+  "row": "b",
+  "group": "voiced"
+ },
+ {
+  "id": "kana-k-be",
+  "char": "ベ",
+  "romaji": "be",
+  "script": "katakana",
+  "row": "b",
+  "group": "voiced"
+ },
+ {
+  "id": "kana-k-bo",
+  "char": "ボ",
+  "romaji": "bo",
+  "script": "katakana",
+  "row": "b",
+  "group": "voiced"
+ },
+ {
+  "id": "kana-k-pa",
+  "char": "パ",
+  "romaji": "pa",
+  "script": "katakana",
+  "row": "p",
+  "group": "voiced"
+ },
+ {
+  "id": "kana-k-pi",
+  "char": "ピ",
+  "romaji": "pi",
+  "script": "katakana",
+  "row": "p",
+  "group": "voiced"
+ },
+ {
+  "id": "kana-k-pu",
+  "char": "プ",
+  "romaji": "pu",
+  "script": "katakana",
+  "row": "p",
+  "group": "voiced"
+ },
+ {
+  "id": "kana-k-pe",
+  "char": "ペ",
+  "romaji": "pe",
+  "script": "katakana",
+  "row": "p",
+  "group": "voiced"
+ },
+ {
+  "id": "kana-k-po",
+  "char": "ポ",
+  "romaji": "po",
+  "script": "katakana",
+  "row": "p",
+  "group": "voiced"
+ },
+ {
+  "id": "kana-k-kya",
+  "char": "キャ",
+  "romaji": "kya",
+  "script": "katakana",
+  "row": "yoon-k",
+  "group": "yoon"
+ },
+ {
+  "id": "kana-k-kyu",
+  "char": "キュ",
+  "romaji": "kyu",
+  "script": "katakana",
+  "row": "yoon-k",
+  "group": "yoon"
+ },
+ {
+  "id": "kana-k-kyo",
+  "char": "キョ",
+  "romaji": "kyo",
+  "script": "katakana",
+  "row": "yoon-k",
+  "group": "yoon"
+ },
+ {
+  "id": "kana-k-sha",
+  "char": "シャ",
+  "romaji": "sha",
+  "script": "katakana",
+  "row": "yoon-sh",
+  "group": "yoon"
+ },
+ {
+  "id": "kana-k-shu",
+  "char": "シュ",
+  "romaji": "shu",
+  "script": "katakana",
+  "row": "yoon-sh",
+  "group": "yoon"
+ },
+ {
+  "id": "kana-k-sho",
+  "char": "ショ",
+  "romaji": "sho",
+  "script": "katakana",
+  "row": "yoon-sh",
+  "group": "yoon"
+ },
+ {
+  "id": "kana-k-cha",
+  "char": "チャ",
+  "romaji": "cha",
+  "script": "katakana",
+  "row": "yoon-ch",
+  "group": "yoon"
+ },
+ {
+  "id": "kana-k-chu",
+  "char": "チュ",
+  "romaji": "chu",
+  "script": "katakana",
+  "row": "yoon-ch",
+  "group": "yoon"
+ },
+ {
+  "id": "kana-k-cho",
+  "char": "チョ",
+  "romaji": "cho",
+  "script": "katakana",
+  "row": "yoon-ch",
+  "group": "yoon"
+ },
+ {
+  "id": "kana-k-nya",
+  "char": "ニャ",
+  "romaji": "nya",
+  "script": "katakana",
+  "row": "yoon-n",
+  "group": "yoon"
+ },
+ {
+  "id": "kana-k-nyu",
+  "char": "ニュ",
+  "romaji": "nyu",
+  "script": "katakana",
+  "row": "yoon-n",
+  "group": "yoon"
+ },
+ {
+  "id": "kana-k-nyo",
+  "char": "ニョ",
+  "romaji": "nyo",
+  "script": "katakana",
+  "row": "yoon-n",
+  "group": "yoon"
+ },
+ {
+  "id": "kana-k-hya",
+  "char": "ヒャ",
+  "romaji": "hya",
+  "script": "katakana",
+  "row": "yoon-h",
+  "group": "yoon"
+ },
+ {
+  "id": "kana-k-hyu",
+  "char": "ヒュ",
+  "romaji": "hyu",
+  "script": "katakana",
+  "row": "yoon-h",
+  "group": "yoon"
+ },
+ {
+  "id": "kana-k-hyo",
+  "char": "ヒョ",
+  "romaji": "hyo",
+  "script": "katakana",
+  "row": "yoon-h",
+  "group": "yoon"
+ },
+ {
+  "id": "kana-k-mya",
+  "char": "ミャ",
+  "romaji": "mya",
+  "script": "katakana",
+  "row": "yoon-m",
+  "group": "yoon"
+ },
+ {
+  "id": "kana-k-myu",
+  "char": "ミュ",
+  "romaji": "myu",
+  "script": "katakana",
+  "row": "yoon-m",
+  "group": "yoon"
+ },
+ {
+  "id": "kana-k-myo",
+  "char": "ミョ",
+  "romaji": "myo",
+  "script": "katakana",
+  "row": "yoon-m",
+  "group": "yoon"
+ },
+ {
+  "id": "kana-k-rya",
+  "char": "リャ",
+  "romaji": "rya",
+  "script": "katakana",
+  "row": "yoon-r",
+  "group": "yoon"
+ },
+ {
+  "id": "kana-k-ryu",
+  "char": "リュ",
+  "romaji": "ryu",
+  "script": "katakana",
+  "row": "yoon-r",
+  "group": "yoon"
+ },
+ {
+  "id": "kana-k-ryo",
+  "char": "リョ",
+  "romaji": "ryo",
+  "script": "katakana",
+  "row": "yoon-r",
+  "group": "yoon"
+ },
+ {
+  "id": "kana-k-gya",
+  "char": "ギャ",
+  "romaji": "gya",
+  "script": "katakana",
+  "row": "yoon-g",
+  "group": "yoon"
+ },
+ {
+  "id": "kana-k-gyu",
+  "char": "ギュ",
+  "romaji": "gyu",
+  "script": "katakana",
+  "row": "yoon-g",
+  "group": "yoon"
+ },
+ {
+  "id": "kana-k-gyo",
+  "char": "ギョ",
+  "romaji": "gyo",
+  "script": "katakana",
+  "row": "yoon-g",
+  "group": "yoon"
+ },
+ {
+  "id": "kana-k-ja",
+  "char": "ジャ",
+  "romaji": "ja",
+  "script": "katakana",
+  "row": "yoon-j",
+  "group": "yoon"
+ },
+ {
+  "id": "kana-k-ju",
+  "char": "ジュ",
+  "romaji": "ju",
+  "script": "katakana",
+  "row": "yoon-j",
+  "group": "yoon"
+ },
+ {
+  "id": "kana-k-jo",
+  "char": "ジョ",
+  "romaji": "jo",
+  "script": "katakana",
+  "row": "yoon-j",
+  "group": "yoon"
+ },
+ {
+  "id": "kana-k-bya",
+  "char": "ビャ",
+  "romaji": "bya",
+  "script": "katakana",
+  "row": "yoon-b",
+  "group": "yoon"
+ },
+ {
+  "id": "kana-k-byu",
+  "char": "ビュ",
+  "romaji": "byu",
+  "script": "katakana",
+  "row": "yoon-b",
+  "group": "yoon"
+ },
+ {
+  "id": "kana-k-byo",
+  "char": "ビョ",
+  "romaji": "byo",
+  "script": "katakana",
+  "row": "yoon-b",
+  "group": "yoon"
+ },
+ {
+  "id": "kana-k-pya",
+  "char": "ピャ",
+  "romaji": "pya",
+  "script": "katakana",
+  "row": "yoon-p",
+  "group": "yoon"
+ },
+ {
+  "id": "kana-k-pyu",
+  "char": "ピュ",
+  "romaji": "pyu",
+  "script": "katakana",
+  "row": "yoon-p",
+  "group": "yoon"
+ },
+ {
+  "id": "kana-k-pyo",
+  "char": "ピョ",
+  "romaji": "pyo",
+  "script": "katakana",
+  "row": "yoon-p",
+  "group": "yoon"
+ }
+]
