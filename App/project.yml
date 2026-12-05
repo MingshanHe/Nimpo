@@ -107,12 +107,14 @@ targets:
         SKIP_INSTALL: YES
         INFOPLIST_EXPAND_BUILD_SETTINGS: YES
 
-  # Mac 版平时用 scripts/build-mac-app.sh 打包；这里也能用 Xcode 编译（比如以后想用开发者证书签名）。
+  # Mac 版有两种：scripts/build-mac-app.sh 打的 .dmg（本机签名，不在沙盒里），
+  # 和这个 Xcode 目标（App Store 沙盒，GitHub 用它上传 Mac 版 TestFlight，见 scripts/release.sh）。
   Nimpo-macOS:
     type: application
     platform: macOS
     sources:
       - path: ../Sources/NimpoMac
+      - path: macOS
     dependencies:
       - package: Nimpo
         product: NimpoKit
@@ -131,10 +133,22 @@ targets:
           - CFBundleURLName: com.nimpo.japanese.login
             CFBundleURLSchemes:
               - nimpo
+        NimpoSupabaseURL: $(NIMPO_SUPABASE_URL)
+        NimpoSupabaseAnonKey: $(NIMPO_SUPABASE_ANON_KEY)
+        ITSAppUsesNonExemptEncryption: false
+    # App Store 要求沙盒：联网（同步、AI、Google 登录）、麦克风（开口题）、用户选的文件（导出 / 导入备份）
+    entitlements:
+      path: macOS/Nimpo.entitlements
+      properties:
+        com.apple.security.app-sandbox: true
+        com.apple.security.network.client: true
+        com.apple.security.device.audio-input: true
+        com.apple.security.files.user-selected.read-write: true
     settings:
       base:
         PRODUCT_NAME: Nimpo
         PRODUCT_BUNDLE_IDENTIFIER: $(NIMPO_BUNDLE_ID)
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         ENABLE_HARDENED_RUNTIME: NO
         INFOPLIST_EXPAND_BUILD_SETTINGS: YES
     scheme:

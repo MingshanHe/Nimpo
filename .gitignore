@@ -15,3 +15,4 @@ App/iOS/Nimpo.entitlements
 App/Widget/Info.plist
 App/Widget/NimpoWidget.entitlements
 App/macOS/Info.plist
+App/macOS/Nimpo.entitlements

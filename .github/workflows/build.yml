@@ -1,5 +1,5 @@
 # 每次推送到 main 都会：跑自检 → 打包 Mac 版（.dmg）→ 编译 iPhone 版（给签名工具用的 .ipa）→ 发布到 Releases；
-# 设置了 App Store Connect 密钥时，iPhone 版还会签名并上传到 TestFlight。
+# 设置了 App Store Connect 密钥时，iPhone 版和 Mac 版（App Store 沙盒版）还会签名并上传到 TestFlight。
 # 下载：仓库首页右边的 Releases，或者直接用
 #   https://github.com/<用户名>/<仓库>/releases/latest/download/Nimpo.dmg
 #   https://github.com/<用户名>/<仓库>/releases/latest/download/Nimpo-unsigned.ipa
@@ -65,7 +65,6 @@ jobs:
           latest=$(ls -d /Applications/Xcode_*.app | grep -viE 'beta|release_candidate|_rc' | sort -V | tail -1)
           sudo xcode-select -s "$latest"
           xcodebuild -version
-          xcodebuild -showsdks | grep -i ios || true
 
       - name: 生成 Xcode 工程
         run: |
@@ -75,11 +74,11 @@ jobs:
       - name: 编译 iPhone 版，打成 .ipa
         env:
           BUILD_NUMBER: ${{ github.run_number }}
-          NIMPO_BUNDLE_ID: ${{ vars.NIMPO_BUNDLE_ID }}
+          NIMPO_BUNDLE_ID: ${{ vars.NIMPO_BUNDLE_ID || secrets.NIMPO_BUNDLE_ID }}
           APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
           NIMPO_SUPABASE_URL: ${{ secrets.NIMPO_SUPABASE_URL }}
           NIMPO_SUPABASE_ANON_KEY: ${{ secrets.NIMPO_SUPABASE_ANON_KEY }}
-        run: scripts/ios-release.sh archive
+        run: scripts/release.sh ios archive
 
       - uses: actions/upload-artifact@v4
         with:
@@ -94,17 +93,52 @@ jobs:
         continue-on-error: true
         env:
           BUILD_NUMBER: ${{ github.run_number }}
-          NIMPO_BUNDLE_ID: ${{ vars.NIMPO_BUNDLE_ID }}
+          NIMPO_BUNDLE_ID: ${{ vars.NIMPO_BUNDLE_ID || secrets.NIMPO_BUNDLE_ID }}
           APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
           APPSTORE_KEY_ID: ${{ secrets.APPSTORE_KEY_ID }}
           APPSTORE_ISSUER_ID: ${{ secrets.APPSTORE_ISSUER_ID }}
           APPSTORE_KEY_P8: ${{ secrets.APPSTORE_KEY_P8 }}
-        run: scripts/ios-release.sh upload
+        run: scripts/release.sh ios upload
 
-      - name: 编译 Mac 版（Xcode 工程，只检查能编译）
+  mac-store:
+    name: Mac 版（App Store 沙盒，TestFlight）
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 选最新的 Xcode
         run: |
-          scripts/ci-errors.sh xcodebuild -project App/Nimpo.xcodeproj -scheme Nimpo-macOS -configuration Debug \
-            -derivedDataPath build/dd-mac CODE_SIGNING_ALLOWED=NO build -quiet
+          latest=$(ls -d /Applications/Xcode_*.app | grep -viE 'beta|release_candidate|_rc' | sort -V | tail -1)
+          sudo xcode-select -s "$latest"
+          xcodebuild -version
+
+      - name: 生成 Xcode 工程
+        run: |
+          brew install xcodegen
+          cd App && xcodegen generate
+
+      - name: 编译 Mac 版（App Store 沙盒）
+        env:
+          BUILD_NUMBER: ${{ github.run_number }}
+          NIMPO_BUNDLE_ID: ${{ vars.NIMPO_BUNDLE_ID || secrets.NIMPO_BUNDLE_ID }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          NIMPO_SUPABASE_URL: ${{ secrets.NIMPO_SUPABASE_URL }}
+          NIMPO_SUPABASE_ANON_KEY: ${{ secrets.NIMPO_SUPABASE_ANON_KEY }}
+        run: scripts/release.sh mac archive
+
+      # 设置了 App Store Connect 密钥（见 docs/SETUP.md）才会上传；上传失败不影响 .dmg 和 .ipa 的发布，
+      # 错误会显示在这次运行的 Annotations 里。
+      - name: 上传到 TestFlight
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        continue-on-error: true
+        env:
+          BUILD_NUMBER: ${{ github.run_number }}
+          NIMPO_BUNDLE_ID: ${{ vars.NIMPO_BUNDLE_ID || secrets.NIMPO_BUNDLE_ID }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          APPSTORE_KEY_ID: ${{ secrets.APPSTORE_KEY_ID }}
+          APPSTORE_ISSUER_ID: ${{ secrets.APPSTORE_ISSUER_ID }}
+          APPSTORE_KEY_P8: ${{ secrets.APPSTORE_KEY_P8 }}
+        run: scripts/release.sh mac upload
 
   release:
     name: 发布到 Releases

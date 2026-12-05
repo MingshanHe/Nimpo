@@ -63,13 +63,21 @@ scripts/build-mac-app.sh && scripts/make-dmg.sh
       | `APPSTORE_KEY_P8` | 用「文本编辑」打开 `.p8`，全部复制，包括 BEGIN 和 END 两行 |
       | `APPLE_TEAM_ID` | 团队 ID |
 
-    - **Variables** 标签页，用 New repository variable 添加 `NIMPO_BUNDLE_ID`，值是 `<ID>`。
+    - **Variables** 标签页，用 New repository variable 添加 `NIMPO_BUNDLE_ID`，值是 `<ID>`（放在 Secrets 里也可以）。
 7. **跑一次**：Actions → Build → Run workflow，或者推送一次代码。成功后，这次运行页面的 Annotations 里会显示「已上传构建 N」。
 8. **在手机上装**：App Store Connect → 你的 App → TestFlight → 内部测试 →「+」新建群组，把自己加进去。iPhone 上从 App Store 装 TestFlight，用同一个 Apple ID 登录，就能看到 Nimpo。上传后苹果要处理 10–30 分钟。
 
 `.p8` 能管理你的开发者账号：只放在 GitHub Secrets 里，不要放进代码仓库（仓库是公开的）。电脑上的那份存到安全的地方，或者填完就删掉；丢了可以在 App Store Connect 里撤销后重新生成。
 
 TestFlight 版和侧载版的 bundle ID 不同，在手机上是两个 App，本机记录不互通；登录同一个账号同步就行。
+
+#### Mac 版也用 TestFlight
+
+同一套设置也会把 Mac 版（App Store 沙盒版）上传到 TestFlight，只要再做一步：App Store Connect → 你的 App →「App Store」标签，左上角平台旁边点「添加平台」（Add Platform）→ 选 **macOS**。不用新建 App，也不用注册新的 bundle ID：Mac 版和 iPhone 版用同一个 `<ID>`。
+
+装：在 Mac 上从 App Store 装 TestFlight，用同一个 Apple ID 登录，就能看到 Mac 版 Nimpo。内部测试群组里勾了「自动分发」的话，新版本两边都会自动推送。
+
+TestFlight 版的 Mac App 在沙盒里，和 `.dmg` 版是两个 App，本机记录不互通；登录同一个账号同步就行。之后 `.dmg` 版可以删掉。
 
 ### 方法 A：在 iPhone 上直接装（AltStore 或 SideStore）
 
