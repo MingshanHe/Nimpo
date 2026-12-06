@@ -48,6 +48,8 @@ esc() { printf '%s' "$1" | sed -e 's/[&|\\]/\\&/g'; }
 rm -rf "$OUT"
 mkdir -p "$OUT"
 cp site/icon-*.png "$OUT/"
+# 隐私政策、帮助与支持（App Store 的隐私政策网址和技术支持网址，App 的 设置 → 关于 也链到这里）
+cp site/privacy.html site/support.html site/doc.css "$OUT/"
 
 ADHOC=no
 if [ -f "$ADHOC_IPA" ]; then

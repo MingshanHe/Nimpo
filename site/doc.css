@@ -1,0 +1,26 @@
+/* 隐私政策、帮助与支持页面共用的样式（和 index.html 一个配色） */
+:root { --bg: #f6f2ea; --card: #fffdf8; --ink: #24201c; --muted: #6f675e; --line: #e6ded1; --accent: #c9442c; }
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #191714; --card: #24211d; --ink: #f1ece4; --muted: #a59d92; --line: #38332d; --accent: #e0573d; }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--bg); color: var(--ink);
+  font: 16px/1.7 -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+main { max-width: 760px; margin: 0 auto; padding: max(40px, env(safe-area-inset-top)) 20px 48px; }
+header { display: flex; align-items: center; gap: 16px; margin-bottom: 8px; }
+header img { width: 60px; height: 60px; border-radius: 22.5%; box-shadow: 0 0 0 1px rgba(0,0,0,.07), 0 2px 10px rgba(0,0,0,.12); }
+h1 { font-size: 28px; line-height: 1.25; margin: 0; }
+.tagline { margin: 2px 0 0; color: var(--muted); }
+.meta { font-size: 14px; color: var(--muted); margin: 12px 0 20px; }
+section { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 6px 22px 10px; margin: 0 0 14px; }
+h2 { font-size: 18px; margin: 14px 0 6px; }
+h3 { font-size: 16px; margin: 14px 0 2px; }
+p, li { color: var(--ink); }
+ul { padding-left: 1.2em; margin: 6px 0 10px; }
+a { color: var(--accent); }
+.en p { color: var(--muted); font-size: 15px; }
+footer { margin-top: 28px; font-size: 14px; color: var(--muted); text-align: center; }
+footer a { color: var(--muted); }

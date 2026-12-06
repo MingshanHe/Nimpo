@@ -16,8 +16,8 @@ public enum Reminders {
 
     @MainActor
     public static func reschedule(learner: Learner) async {
-        // 不在 .app 里运行（swift run）时通知中心不可用，直接跳过
-        guard Bundle.main.bundleIdentifier != nil else { return }
+        // 不在 .app 里运行（swift run）时通知中心不可用；截图的演示模式不弹授权
+        guard Bundle.main.bundleIdentifier != nil, !AppModel.demo else { return }
         let center = UNUserNotificationCenter.current()
         center.removePendingNotificationRequests(withIdentifiers: (0..<20).map { "nimpo-reminder-\($0)" })
         let s = learner.settings

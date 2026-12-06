@@ -11,6 +11,7 @@ cd "$(dirname "$0")/.."
 CONFIG="${CONFIG:-release}"
 VERSION="${VERSION:-$(awk -F'"' '/^ *MARKETING_VERSION:/ {print $2; exit}' App/project.yml)}"
 UPDATE_FEED="${NIMPO_UPDATE_FEED:-$(awk '/^ *NIMPO_UPDATE_FEED:/ {print $2; exit}' App/project.yml)}"
+WEBSITE="${NIMPO_WEBSITE:-$(awk '/^ *NIMPO_WEBSITE:/ {print $2; exit}' App/project.yml)}"
 BUILD_NUMBER="${BUILD_NUMBER:-$(date +%Y%m%d%H%M)}"
 APP="build/Nimpo.app"
 
@@ -68,6 +69,7 @@ cat > "$APP/Contents/Info.plist" <<PLIST
     </dict>
   </array>
   <key>NimpoUpdateFeed</key><string>${UPDATE_FEED}</string>
+  <key>NimpoWebsite</key><string>${WEBSITE}</string>
 ${SUPA_KEYS}
 </dict>
 </plist>

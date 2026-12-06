@@ -14,7 +14,7 @@ public struct SettingsView: View {
         let _ = model.version
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
-                AccountSection(model: model)
+                if model.accountsAvailable { AccountSection(model: model) }
                 LearningSection(model: model)
                 AISection(model: model)
                 DataSection(model: model)
@@ -118,7 +118,8 @@ struct AccountSection: View {
                 HStack {
                     VStack(alignment: .leading, spacing: 2) {
                         Text("还没登录").font(.system(size: 14, weight: .medium))
-                        Text(model.supabaseConfig == nil ? "先在下面填好同步服务器" : "用 Google 或邮箱验证码登录")
+                        Text(model.supabaseConfig == nil ? "先在下面填好同步服务器"
+                             : model.canSignInWithApple ? "用 Apple、Google 或邮箱验证码登录" : "用 Google 或邮箱验证码登录")
                             .font(.system(size: 12)).foregroundStyle(Theme.ink2)
                     }
                     Spacer()
@@ -128,31 +129,34 @@ struct AccountSection: View {
                         .disabled(model.supabaseConfig == nil)
                 }
             }
-            DisclosureGroup(isExpanded: $showServer) {
-                VStack(alignment: .leading, spacing: 8) {
-                    FieldRow(label: "Project URL", text: $url, placeholder: "https://xxxx.supabase.co")
-                    FieldRow(label: "anon key", text: $key, placeholder: "eyJ…", secure: true)
-                    HStack {
-                        Text("在 Supabase 项目的 Settings → API 里能找到。anon key 可以公开，不是密码。")
-                            .font(.system(size: 11)).foregroundStyle(Theme.ink3)
-                        Spacer()
-                        Button("保存") {
-                            model.setSupabase(url: url.trimmingCharacters(in: .whitespaces), key: key.trimmingCharacters(in: .whitespaces))
-                            model.flash(model.supabaseConfig == nil ? "地址或 key 不对" : "已保存")
+            // App Store 版等编译时写好了服务器的不显示（普通用户不需要、也不该改）
+            if !model.hasBuiltInServer {
+                DisclosureGroup(isExpanded: $showServer) {
+                    VStack(alignment: .leading, spacing: 8) {
+                        FieldRow(label: "Project URL", text: $url, placeholder: "https://xxxx.supabase.co")
+                        FieldRow(label: "anon key", text: $key, placeholder: "eyJ…", secure: true)
+                        HStack {
+                            Text("在 Supabase 项目的 Settings → API 里能找到。anon key 可以公开，不是密码。")
+                                .font(.system(size: 11)).foregroundStyle(Theme.ink3)
+                            Spacer()
+                            Button("保存") {
+                                model.setSupabase(url: url.trimmingCharacters(in: .whitespaces), key: key.trimmingCharacters(in: .whitespaces))
+                                model.flash(model.supabaseConfig == nil ? "地址或 key 不对" : "已保存")
+                            }
+                            .buttonStyle(SecondaryButtonStyle())
                         }
-                        .buttonStyle(SecondaryButtonStyle())
+                    }
+                    .padding(.top, 6)
+                } label: {
+                    HStack {
+                        Text("同步服务器").font(.system(size: 13))
+                        Text(model.supabaseConfig == nil ? "未设置" : (model.supabaseConfig!.url.host ?? "")).font(.system(size: 12)).foregroundStyle(Theme.ink3)
                     }
                 }
-                .padding(.top, 6)
-            } label: {
-                HStack {
-                    Text("同步服务器").font(.system(size: 13))
-                    Text(model.supabaseConfig == nil ? "未设置" : (model.supabaseConfig!.url.host ?? "")).font(.system(size: 12)).foregroundStyle(Theme.ink3)
+                .onAppear {
+                    url = model.store.meta("supabaseURL") ?? model.supabaseConfig?.url.absoluteString ?? ""
+                    key = model.store.meta("supabaseKey") ?? ""
                 }
-            }
-            .onAppear {
-                url = model.store.meta("supabaseURL") ?? model.supabaseConfig?.url.absoluteString ?? ""
-                key = model.store.meta("supabaseKey") ?? ""
             }
         }
     }
@@ -239,6 +243,7 @@ struct AISection: View {
     @State var key = ""
     @State var testing = false
     @State var testResult: String?
+    @State var askConsent = false
 
     func binding<T>(_ kp: WritableKeyPath<NimpoCore.Settings, T>) -> Binding<T> {
         Binding(get: { model.settings[keyPath: kp] }, set: { v in model.updateSettings { $0[keyPath: kp] = v } })
@@ -250,7 +255,16 @@ struct AISection: View {
 
     var body: some View {
         SettingsGroup(title: "AI", sub: "默认关闭。错题讲解、情景陪练、每周分析、随手记解析会用到。密钥只存在本机钥匙串，不会同步") {
-            Toggle("打开 AI", isOn: binding(\.aiEnabled))
+            // 打开前先说清楚会发什么、发给谁，用户同意了才打开（App Store 审核指南 5.1.2(i)）
+            Toggle("打开 AI", isOn: Binding(get: { model.settings.aiEnabled }, set: { on in
+                if on { askConsent = true } else { model.updateSettings { $0.aiEnabled = false } }
+            }))
+            .alert("打开 AI 前请确认", isPresented: $askConsent) {
+                Button("同意并打开") { model.updateSettings { $0.aiEnabled = true } }
+                Button("取消", role: .cancel) {}
+            } message: {
+                Text(AISection.consentText)
+            }
             if model.settings.aiEnabled {
                 Picker("服务", selection: binding(\.aiProvider)) {
                     Text("Claude（Anthropic）").tag("anthropic")
@@ -301,6 +315,15 @@ struct AISection: View {
         .font(.system(size: 14))
     }
 
+    static let consentText = """
+        AI 功能会用你自己填的密钥，把下面这些内容直接发给你选的 AI 服务（Anthropic 的 Claude，或你填的 OpenAI 兼容接口）：
+        · 错题讲解：题目、你选的答案
+        · 情景陪练：你打的字或说的话（转成文字后）、你学过的词
+        · 随手记：你贴进来的句子
+        · 每周分析：这周的学习统计和常错的地方
+        不会发送邮箱、账号或设备信息。内容不经过 Nimpo 的服务器；AI 服务怎么处理这些内容，以它的隐私政策为准。随时可以在这里关掉。
+        """
+
     func test() {
         guard let key = model.aiKey else { return }
         testing = true; testResult = nil
@@ -340,7 +363,7 @@ struct DataSection: View {
     @State var message: String?
 
     var body: some View {
-        SettingsGroup(title: "数据", sub: "学习记录都在本机；登录后再同步到你自己的账号") {
+        SettingsGroup(title: "数据", sub: model.accountsAvailable ? "学习记录都在本机；登录后再同步到你自己的账号" : "学习记录都在本机；可以导出备份，换设备时导入") {
             HStack(spacing: 10) {
                 Button("导出备份") {
                     do {
@@ -427,6 +450,16 @@ struct AboutSection: View {
             if let d = model.signingExpiry {
                 row("签名到期", d.formatted(date: .abbreviated, time: .shortened))
             }
+            // App Store 要求 App 里也能找到隐私政策
+            if let site = AboutSection.website {
+                HStack(spacing: 16) {
+                    Link("隐私政策", destination: site.appendingPathComponent("privacy.html"))
+                    Link("帮助与支持", destination: site.appendingPathComponent("support.html"))
+                    Spacer()
+                }
+                .font(.system(size: 13))
+                .foregroundStyle(Theme.indigo)
+            }
             DisclosureGroup("诊断信息", isExpanded: $showDiagnostics) {
                 DiagnosticsView(model: model).padding(.top, 6)
             }
@@ -437,6 +470,12 @@ struct AboutSection: View {
 
     func row(_ k: String, _ v: String) -> some View {
         HStack { Text(k).foregroundStyle(Theme.ink2); Spacer(); Text(v).multilineTextAlignment(.trailing) }
+    }
+
+    /// 网页地址（Info.plist 的 NimpoWebsite，见 App/project.yml）；swift run 时没有，用默认的
+    static var website: URL? {
+        let raw = (Bundle.main.infoDictionary?["NimpoWebsite"] as? String ?? "").trimmingCharacters(in: .whitespaces)
+        return URL(string: raw.isEmpty ? "https://mingshanhe.github.io/Nimpo/" : raw).flatMap { $0.scheme == "https" ? $0 : nil }
     }
 }
 

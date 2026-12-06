@@ -75,25 +75,71 @@ public final class AppModel {
         }
         index = CourseIndex(course)
         let s: RecordStore
-        AppPaths.migrateIfNeeded()
-        do {
-            s = try RecordStore.open(at: AppPaths.database)
-        } catch {
-            err = "打不开本机数据库：\(error)。这次的记录只存在内存里。"
+        if AppModel.demo {
+            // App Store 截图：演示记录只放在内存里，不碰真实数据
             s = RecordStore.inMemory()
+        } else {
+            AppPaths.migrateIfNeeded()
+            do {
+                s = try RecordStore.open(at: AppPaths.database)
+            } catch {
+                err = "打不开本机数据库：\(error)。这次的记录只存在内存里。"
+                s = RecordStore.inMemory()
+            }
         }
         store = s
         updater = Updater(store: s)
         learner = Learner(index: index, store: store)
         loadError = err
+        if AppModel.demo {
+            DemoData.seed(learner)
+            updater.autoCheck = false
+        } else {
+            auth = AppModel.loadSession()
+            AppModel.pruneSnapshots()
+        }
         audio.slowByDefault = learner.settings.slowAudio
-        auth = AppModel.loadSession()
-        AppModel.pruneSnapshots()
         // 更新前（Mac 退出替换、iPhone 被系统换掉）先把没同步的记录推上去
         updater.beforeRestart = { [weak self] in await self?.syncNow() }
     }
 
     public var settings: Settings { learner.settings }
+
+    // MARK: - 截图用的演示模式
+
+    /// 启动参数 -NimpoDemo：用演示的学习记录（存在内存里），不读写真实数据、不登录、不提醒、不检查更新。
+    /// -NimpoDemoScreen 选打开哪个界面：learn（默认）、practice、stats、settings、listening，
+    /// 或者 lesson:<题型>（开始下一节新课并停在这种题上，比如 lesson:speak、lesson:order）。
+    /// 用法见 scripts/screenshots.sh。
+    public static let demo = ProcessInfo.processInfo.arguments.contains("-NimpoDemo")
+    static var demoScreen: String? { demoArg("-NimpoDemoScreen") }
+    /// -NimpoDemoSnapshot <文件>：Mac 版截好窗口存成 PNG 后自动退出（见 NimpoMacApp）
+    public static var demoSnapshotPath: String? { demoArg("-NimpoDemoSnapshot") }
+    static func demoArg(_ name: String) -> String? {
+        let args = ProcessInfo.processInfo.arguments
+        guard demo, let i = args.firstIndex(of: name), i + 1 < args.count else { return nil }
+        return args[i + 1]
+    }
+
+    /// RootView 出现时调用一次：打开演示要截的界面。
+    public func showDemoScreen() {
+        guard AppModel.demo, let screen = AppModel.demoScreen else { return }
+        switch screen {
+        case "practice": route = .practice
+        case "stats": route = .stats
+        case "settings": route = .settings
+        case "listening":
+            route = .practice
+            listening = ListeningController(model: self)
+        default:
+            route = .learn
+            guard screen.hasPrefix("lesson") else { return }
+            let type = screen.split(separator: ":").dropFirst().first.flatMap { QuestionType(rawValue: String($0)) }
+            guard case .lesson(_, let id)? = learner.currentNode, let r = learner.makeLesson(id) else { return }
+            if let type { DemoData.skip(r, to: type) }
+            start(r)
+        }
+    }
 
     public func refresh() {
         version += 1
@@ -261,6 +307,29 @@ public final class AppModel {
         }
         let s = try await client.exchangeCode(code, verifier: verifier)
         await signedIn(s)
+    }
+
+    /// 「通过 Apple 登录」：登录页上的系统按钮拿到凭证后调用。
+    public func signInWithApple(idToken: String, nonce: String) async throws {
+        guard let client else { throw CloudError.notConfigured }
+        let s = try await client.signInWithIdToken(provider: "apple", idToken: idToken, nonce: nonce)
+        await signedIn(s)
+    }
+
+    /// 签名里带「通过 Apple 登录」权限的安装方式才显示这个按钮：
+    /// App Store / TestFlight 版和网页安装版有；Mac 下载版、侧载版没有（点了会报错）。
+    public var canSignInWithApple: Bool { updater.channel == .store || updater.channel == .adhoc }
+
+    /// 能不能登录同步。App Store / TestFlight 版的用户不能自己填服务器：编译时没写进同步服务器的话，
+    /// 账号、登录、同步的入口都不显示（免得出现点不动的登录按钮）。
+    public var accountsAvailable: Bool { supabaseConfig != nil || updater.channel != .store }
+
+    /// 同步服务器写在 App 里了（GitHub 编译时从 Secrets 传进来）：设置里不显示填服务器的地方。
+    public var hasBuiltInServer: Bool {
+        let info = Bundle.main.infoDictionary
+        let url = (info?["NimpoSupabaseURL"] as? String ?? "").trimmingCharacters(in: .whitespaces)
+        let key = (info?["NimpoSupabaseAnonKey"] as? String ?? "").trimmingCharacters(in: .whitespaces)
+        return !url.isEmpty && !key.isEmpty
     }
 
     /// 登录成功：这台设备第一次和这个账号同步、本机又有记录时，先问合并还是替换。
@@ -451,6 +520,7 @@ public final class AppModel {
     // MARK: - 小组件
 
     func writeWidgetData() {
+        if AppModel.demo { return }   // 演示记录不写进小组件
         let st = learner.streak()
         let obj: [String: Any] = ["streak": st.days, "due": learner.dueCount, "today": learner.todayUnits,
                                   "goal": settings.dailyGoal, "updated": Date().timeIntervalSince1970]

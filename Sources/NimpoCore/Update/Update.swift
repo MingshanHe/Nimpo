@@ -42,7 +42,7 @@ public struct UpdateFeed: Sendable, Equatable {
 /// 这份 App 是怎么装的，决定了怎么更新。
 public enum InstallChannel: String, Sendable, CaseIterable {
     case dmg          // Mac：下载网页上的 .dmg（不在沙盒里，能自己下载、替换、重新打开）
-    case testFlight   // TestFlight（或 App Store）装的：由 TestFlight 更新
+    case store        // App Store 或 TestFlight 装的：由系统更新，App 里不检查（App Store 不允许 App 自己更新）
     case adhoc        // iPhone：下载网页直接安装的（登记过的设备）：重新点一次安装
     case sideload     // iPhone：签名工具侧载或 Xcode 直接装的：要自己重新签名安装
     case dev          // swift run、模拟器：不检查更新
@@ -50,12 +50,15 @@ public enum InstallChannel: String, Sendable, CaseIterable {
     public var name: String {
         switch self {
         case .dmg: "Mac 下载版"
-        case .testFlight: "TestFlight 版"
+        case .store: "App Store 版"
         case .adhoc: "网页安装版"
         case .sideload: "侧载版"
         case .dev: "开发版"
         }
     }
+
+    /// 要不要读下载网页上的 version.json。App Store / TestFlight 版由系统更新，开发版不查。
+    public var checksFeed: Bool { self != .store && self != .dev }
 }
 
 /// 描述文件（embedded.mobileprovision）里跟更新有关的几项。
@@ -94,8 +97,6 @@ public struct ProvisioningProfile: Sendable, Equatable {
 public enum UpdatePolicy {
     /// 自动检查的间隔：每次打开 App 查一次，一直开着的话最多 6 小时查一次
     public static let checkInterval: TimeInterval = 6 * 3600
-    /// TestFlight 处理新上传的构建要一段时间，发布 1 小时后再提醒，免得点进 TestFlight 还看不到
-    public static let testFlightDelay: TimeInterval = 3600
     /// 点「以后再说」后，同一版 3 天内不再弹提醒（设置里照样显示）
     public static let snoozeInterval: TimeInterval = 3 * 86400
 
@@ -116,8 +117,7 @@ public enum UpdatePolicy {
     /// 自动检查发现新版本时，要不要弹提醒。
     public static func shouldPrompt(_ feed: UpdateFeed, current: Int?, channel: InstallChannel,
                                     snoozedBuild: Int?, snoozedAt: Date?, now: Date) -> Bool {
-        guard channel != .dev, isNewer(feed, than: current) else { return false }
-        if channel == .testFlight, let p = feed.published, now.timeIntervalSince(p) < testFlightDelay { return false }
+        guard channel.checksFeed, isNewer(feed, than: current) else { return false }
         if let b = snoozedBuild, b >= feed.build, let at = snoozedAt, now.timeIntervalSince(at) < snoozeInterval { return false }
         return true
     }

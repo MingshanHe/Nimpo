@@ -4,6 +4,7 @@
 # NIMPO_BUNDLE_ID  —— 在苹果开发者网站注册的 bundle ID（TestFlight 用的就是它）；换账号时改这里
 # DEVELOPMENT_TEAM —— 用 Xcode 直接装到手机时填你的 Team ID；GitHub 编译时从 Secrets 传进来，这里留空
 # NIMPO_UPDATE_FEED —— App 里「检查更新」读的文件（下载网页上的 version.json）；换 GitHub 用户名或仓库名时改这里
+# NIMPO_WEBSITE    —— 网页地址：设置 → 关于 里的「隐私政策」「帮助与支持」链到这里的 privacy.html、support.html
 
 name: Nimpo
 
@@ -22,6 +23,7 @@ settings:
     NIMPO_SUPABASE_URL: ""
     NIMPO_SUPABASE_ANON_KEY: ""
     NIMPO_UPDATE_FEED: https://mingshanhe.github.io/Nimpo/version.json
+    NIMPO_WEBSITE: https://mingshanhe.github.io/Nimpo/
     MARKETING_VERSION: "1.0"
     CURRENT_PROJECT_VERSION: "1"
     SWIFT_VERSION: "5.0"
@@ -66,12 +68,16 @@ targets:
         NimpoSupabaseURL: $(NIMPO_SUPABASE_URL)
         NimpoSupabaseAnonKey: $(NIMPO_SUPABASE_ANON_KEY)
         NimpoUpdateFeed: $(NIMPO_UPDATE_FEED)
+        NimpoWebsite: $(NIMPO_WEBSITE)
         ITSAppUsesNonExemptEncryption: false
+    # 「通过 Apple 登录」：用了 Google 登录，App Store 要求同时提供（审核指南 4.8）
     entitlements:
       path: iOS/Nimpo.entitlements
       properties:
         com.apple.security.application-groups:
           - group.$(NIMPO_BUNDLE_ID)
+        com.apple.developer.applesignin:
+          - Default
     settings:
       base:
         PRODUCT_NAME: Nimpo
@@ -138,8 +144,10 @@ targets:
         NimpoSupabaseURL: $(NIMPO_SUPABASE_URL)
         NimpoSupabaseAnonKey: $(NIMPO_SUPABASE_ANON_KEY)
         NimpoUpdateFeed: $(NIMPO_UPDATE_FEED)
+        NimpoWebsite: $(NIMPO_WEBSITE)
         ITSAppUsesNonExemptEncryption: false
-    # App Store 要求沙盒：联网（同步、AI、Google 登录）、麦克风（开口题）、用户选的文件（导出 / 导入备份）
+    # App Store 要求沙盒：联网（同步、AI、Google 登录）、麦克风（开口题）、用户选的文件（导出 / 导入备份）；
+    # 还有「通过 Apple 登录」
     entitlements:
       path: macOS/Nimpo.entitlements
       properties:
@@ -147,6 +155,8 @@ targets:
         com.apple.security.network.client: true
         com.apple.security.device.audio-input: true
         com.apple.security.files.user-selected.read-write: true
+        com.apple.developer.applesignin:
+          - Default
     settings:
       base:
         PRODUCT_NAME: Nimpo

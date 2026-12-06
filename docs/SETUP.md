@@ -159,7 +159,7 @@ App 里 设置 → 更新 可以看到当前是第几版，打开「自动检查
 |---|---|
 | Mac：下载网页的 .dmg | 自动下载新的 .dmg，Nimpo 退出、换成新版本、重新打开 |
 | iPhone：下载网页直接安装 | 系统弹窗问要不要安装，点「安装」 |
-| TestFlight（iPhone / Mac） | 打开 TestFlight，在里面点「更新」。发布 1 小时后才提醒（TestFlight 要先处理新构建） |
+| TestFlight、App Store（iPhone / Mac） | App 里不检查：由 TestFlight / App Store 推送更新（App Store 不允许 App 自己更新，审核时装的也是这一种，所以 TestFlight 版也一样） |
 | 签名工具侧载、Xcode 直接装 | 打开下载网页，自己重新签名安装 |
 
 - 学习记录不受影响；更新前会先把没同步的记录推上去。
@@ -185,10 +185,15 @@ App 里 设置 → 更新 可以看到当前是第几版，打开「自动检查
    - 在 Google Cloud Console 新建 OAuth 客户端，类型选「Web 应用」；
    - 「已获授权的重定向 URI」填 `https://你的项目.supabase.co/auth/v1/callback`；
    - 把客户端 ID 和密钥填到 Supabase 的 Authentication → Providers → Google，打开。
-6. **只给自己用**：用 App 登录一次（建好你的账号）后，到 Authentication → Settings（Sign In / Providers）关掉「Allow new users to sign up」。这样别人拿到地址也注册不了。
-7. **填到 App 里**：Project Settings → API 里复制 *Project URL* 和 *anon public* key（anon key 本来就是公开的，数据靠行级权限保护）。两种填法：
+6. **通过 Apple 登录**（上 App Store 必须有：用了 Google 登录就要同时提供，审核指南 4.8）：
+   - Supabase 的 Authentication → Providers → Apple，打开；*Client IDs* 填 App 的 bundle ID（`com.mingshanhe.nimpo`），*Secret Key* 留空（App 里用的是系统原生登录，不需要）；
+   - 苹果开发者网站 → Identifiers → 这个 bundle ID，确认勾了 *Sign In with Apple*（GitHub 编译上传时一般会自动勾上）。
+   - Mac 下载版和侧载版的签名里没有这项权限，登录页不显示这个按钮。
+7. **只给自己用**：用 App 登录一次（建好你的账号）后，到 Authentication → Settings（Sign In / Providers）关掉「Allow new users to sign up」。这样别人拿到地址也注册不了。**上 App Store 后不要关**，不然新用户登录不了。
+8. **填到 App 里**：Project Settings → API 里复制 *Project URL* 和 *anon public* key（anon key 本来就是公开的，数据靠行级权限保护）。两种填法：
    - 在两台设备的 App 里：设置 → 账号和同步 → 同步服务器，粘贴保存；
    - 或者放进 GitHub 仓库的 Settings → Secrets and variables → Actions，新建 `NIMPO_SUPABASE_URL` 和 `NIMPO_SUPABASE_ANON_KEY`，之后 GitHub 编译出来的 App 自带这两项。
+   - **TestFlight / App Store 版只能用第二种**：这两项没设的话，商店版里不显示登录和同步（用户没法自己填服务器）。
 
 **同步怎么工作**：学完一节、改了设置几秒后自动同步；iPhone 切回前台、切到后台时也会同步。作答记录和学习记录两边合并（不会丢），卡片和设置以后改的为准。第一次登录时如果这台设备和账号里都有记录，会问「合并」还是「用账号里的替换本机」；替换前会自动存一份快照。
 

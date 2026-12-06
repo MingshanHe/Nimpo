@@ -1,0 +1,91 @@
+# App Store 上架用（手动运行：仓库 → Actions → App Store → Run workflow）：
+#   截图          用演示模式在 iPhone 模拟器和 Mac 上截原图，放在这次运行的 Artifacts 里
+#                 （下载后用 appstore/frames/render.sh 加标题，放进 appstore/screenshots/，见 appstore/README.md）
+#   上传商店资料  把 appstore/metadata/ 里的文字和 appstore/screenshots/ 里的截图传到 App Store Connect
+#                 （iPhone 版和 Mac 版各传一次）。只是填好资料，不会提交审核。
+# App 本身（构建）还是由 build.yml 每次推送到 main 时上传。
+name: App Store
+
+on:
+  workflow_dispatch:
+    inputs:
+      task:
+        description: 做什么
+        type: choice
+        options: [截图, 上传商店资料]
+        default: 截图
+      version:
+        description: App Store 上的版本号（和 App/project.yml 的 MARKETING_VERSION 一样）
+        default: "1.0"
+
+jobs:
+  screenshots-ios:
+    name: 截图（iPhone）
+    if: inputs.task == '截图'
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - name: 选最新的 Xcode
+        run: |
+          latest=$(ls -d /Applications/Xcode_*.app | grep -viE 'beta|release_candidate|_rc' | sort -V | tail -1)
+          sudo xcode-select -s "$latest"
+          xcodebuild -version
+      - name: 生成 Xcode 工程
+        run: |
+          brew install xcodegen
+          cd App && xcodegen generate
+      - name: 截图
+        env:
+          NIMPO_BUNDLE_ID: ${{ vars.NIMPO_BUNDLE_ID || secrets.NIMPO_BUNDLE_ID }}
+        run: scripts/screenshots.sh ios
+      - uses: actions/upload-artifact@v4
+        with:
+          name: screenshots-iphone
+          path: build/screenshots/raw/iphone
+          retention-days: 30
+
+  screenshots-mac:
+    name: 截图（Mac）
+    if: inputs.task == '截图'
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - name: 选最新的 Xcode
+        run: |
+          latest=$(ls -d /Applications/Xcode_*.app | grep -viE 'beta|release_candidate|_rc' | sort -V | tail -1)
+          sudo xcode-select -s "$latest"
+      - name: 打包 Mac 版
+        run: scripts/ci-errors.sh scripts/build-mac-app.sh
+      - name: 截图
+        run: scripts/screenshots.sh mac
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: screenshots-mac
+          path: build/screenshots/raw/mac
+          retention-days: 30
+
+  metadata:
+    name: 上传商店资料（${{ matrix.name }}）
+    if: inputs.task == '上传商店资料'
+    runs-on: macos-15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: iPhone 版, platform: ios, shots: appstore/screenshots/ios }
+          - { name: Mac 版, platform: osx, shots: appstore/screenshots/mac }
+    steps:
+      - uses: actions/checkout@v4
+      - name: 装 fastlane
+        run: command -v fastlane || brew install fastlane
+      - name: 上传
+        env:
+          NIMPO_BUNDLE_ID: ${{ vars.NIMPO_BUNDLE_ID || secrets.NIMPO_BUNDLE_ID }}
+          APPSTORE_KEY_ID: ${{ secrets.APPSTORE_KEY_ID }}
+          APPSTORE_ISSUER_ID: ${{ secrets.APPSTORE_ISSUER_ID }}
+          APPSTORE_KEY_P8: ${{ secrets.APPSTORE_KEY_P8 }}
+          PLATFORM: ${{ matrix.platform }}
+          SHOTS: ${{ matrix.shots }}
+          VERSION: ${{ inputs.version }}
+        run: scripts/appstore-upload.sh

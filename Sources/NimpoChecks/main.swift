@@ -947,10 +947,11 @@ group("检查更新：版本信息、比较、提醒、安装方式") {
         UpdatePolicy.shouldPrompt(f, current: current, channel: ch, snoozedBuild: snoozed,
                                   snoozedAt: snoozed == nil ? nil : t.addingTimeInterval(-snoozedAgo), now: t)
     }
-    check(prompt(.dmg) && prompt(.adhoc) && prompt(.sideload) && prompt(.testFlight), "有新版本时提醒")
+    check(prompt(.dmg) && prompt(.adhoc) && prompt(.sideload), "有新版本时提醒")
     check(!prompt(.dmg, current: 13) && !prompt(.dev), "已是最新、开发版不提醒")
-    check(!prompt(.testFlight, at: f.published!.addingTimeInterval(1800)), "TestFlight 版：发布不到 1 小时不提醒（还在处理）")
-    check(prompt(.dmg, at: f.published!.addingTimeInterval(60)), "其他安装方式发布后马上提醒")
+    check(!prompt(.store) && !InstallChannel.store.checksFeed && !InstallChannel.dev.checksFeed,
+          "App Store / TestFlight 版不检查、不提醒（由系统更新，App Store 不允许 App 自己更新）")
+    check(prompt(.dmg, at: f.published!.addingTimeInterval(60)), "发布后马上提醒")
     check(!prompt(.dmg, snoozed: 13, snoozedAgo: 86400), "点了「以后再说」3 天内不再提醒同一版")
     check(prompt(.dmg, snoozed: 13, snoozedAgo: 4 * 86400), "3 天后再提醒")
     check(prompt(.dmg, snoozed: 12, snoozedAgo: 3600), "又有更新的版本时照样提醒")
@@ -975,6 +976,24 @@ group("检查更新：版本信息、比较、提醒、安装方式") {
     check(ProvisioningProfile.parse(profile(getTaskAllow: true, devices: 3))?.channel == .sideload, "开发描述文件（免费 Apple ID、Xcode）→ 侧载版")
     check(ProvisioningProfile.parse(profile(getTaskAllow: false, devices: 0, allDevices: true))?.channel == .adhoc, "企业分发也能网页安装")
     check(ProvisioningProfile.parse(Data("not a profile".utf8)) == nil, "不是描述文件时返回空")
+}
+
+// MARK: - 截图用的演示记录
+
+group("演示记录（App Store 截图用）") {
+    let L = Learner(index: index, store: RecordStore.inMemory())
+    let now = Date()
+    DemoData.seed(L, now: now)
+    let st = L.streak()
+    check(st.days >= 7, "演示记录连续天数应不少于 7 天，实际 \(st.days)")
+    check(L.completedLessons.count >= 8, "演示记录应学完不少于 8 节，实际 \(L.completedLessons.count)")
+    check(L.now().timeIntervalSince(now) < 60, "演示完时钟换回现在")
+    if case .lesson(_, let id)? = L.currentNode, let r = L.makeLesson(id) {
+        DemoData.skip(r, to: .speak)
+        check(r.current?.type == .speak, "能停在「跟着说」这道题上")
+    } else {
+        check(false, "演示记录之后应还有下一节新课，实际 \(String(describing: L.currentNode))，学完 \(L.completedLessons.count) 节，连续 \(st.days) 天")
+    }
 }
 
 // MARK: - 结果

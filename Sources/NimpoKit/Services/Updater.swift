@@ -10,9 +10,9 @@ import AppKit
 /// 检查更新：读下载网页上的 version.json（地址在 Info.plist 的 NimpoUpdateFeed），
 /// 有新版本时按这份 App 的安装方式更新：
 /// - Mac 下载版：下载 .dmg，退出后替换自己，再重新打开
-/// - TestFlight 版：打开 TestFlight
 /// - iPhone 网页安装版：打开安装链接，系统弹窗里点「安装」
 /// - 侧载版：打开下载网页
+/// App Store 和 TestFlight 装的不检查：由系统更新（App Store 不允许 App 自己更新，审核时装的也是这一种）。
 @MainActor @Observable
 public final class Updater {
     public enum State: Equatable {
@@ -79,8 +79,8 @@ public final class Updater {
         #endif
     }
 
-    /// 开发版（swift run、模拟器）和没写更新地址的不检查
-    public var canCheck: Bool { feedURL != nil && channel != .dev }
+    /// App Store / TestFlight 版、开发版（swift run、模拟器）和没写更新地址的不检查
+    public var canCheck: Bool { feedURL != nil && channel.checksFeed }
 
     public var versionLabel: String { UpdatePolicy.label(version: currentVersion, build: currentBuild) }
 
@@ -107,7 +107,7 @@ public final class Updater {
 
     /// manual：在设置里点的「检查更新」。自动检查失败（比如没网）不显示错误。
     public func check(manual: Bool) async {
-        guard let feedURL, channel != .dev, !isBusy else { return }
+        guard let feedURL, channel.checksFeed, !isBusy else { return }
         state = .checking
         do {
             let feed = try await Updater.fetch(feedURL)
@@ -170,9 +170,8 @@ public final class Updater {
     public func actionTitle(_ feed: UpdateFeed) -> String {
         switch channel {
         case .dmg: feed.dmg != nil ? "下载并安装" : "打开下载网页"
-        case .testFlight: "打开 TestFlight"
         case .adhoc: feed.manifest != nil ? "安装新版本" : "打开下载网页"
-        case .sideload, .dev: "打开下载网页"
+        case .sideload, .dev, .store: "打开下载网页"
         }
     }
 
@@ -180,10 +179,10 @@ public final class Updater {
     public var channelHint: String {
         switch channel {
         case .dmg: "新版本会自动下载，Nimpo 退出后替换成新版本再重新打开。学习记录不受影响。"
-        case .testFlight: "TestFlight 版在 TestFlight 里更新。新版本上传后要处理一会儿（一般半小时内）才会出现在 TestFlight 里。"
         case .adhoc: "点「安装新版本」后在系统弹窗里点「安装」，Nimpo 会关掉并换成新版本。学习记录不受影响。"
         case .sideload: "侧载版要用签名工具重新安装新的 .ipa。"
         case .dev: "开发版不检查更新。"
+        case .store: ""
         }
     }
 
@@ -197,8 +196,6 @@ public final class Updater {
             #else
             openPage(feed)
             #endif
-        case .testFlight:
-            openTestFlight()
         case .adhoc:
             guard let m = feed.manifest, let url = UpdatePolicy.installURL(manifest: m) else { openPage(feed); return }
             Task {
@@ -206,7 +203,7 @@ public final class Updater {
                 await beforeRestart?()
                 open(url)
             }
-        case .sideload, .dev:
+        case .sideload, .dev, .store:
             openPage(feed)
         }
     }
@@ -220,22 +217,6 @@ public final class Updater {
         UIApplication.shared.open(url)
         #else
         NSWorkspace.shared.open(url)
-        #endif
-    }
-
-    static let testFlightStore = URL(string: "https://apps.apple.com/app/testflight/id899247664")!
-
-    func openTestFlight() {
-        #if os(iOS)
-        UIApplication.shared.open(URL(string: "itms-beta://")!) { ok in
-            if !ok { UIApplication.shared.open(Updater.testFlightStore) }
-        }
-        #else
-        if let app = NSWorkspace.shared.urlForApplication(withBundleIdentifier: "com.apple.TestFlight") {
-            NSWorkspace.shared.openApplication(at: app, configuration: NSWorkspace.OpenConfiguration())
-        } else {
-            NSWorkspace.shared.open(Updater.testFlightStore)
-        }
         #endif
     }
 
@@ -267,8 +248,8 @@ public final class Updater {
 
     static func detectChannel(_ bundle: Bundle) -> InstallChannel {
         #if os(macOS)
-        // App Store 沙盒里的是 TestFlight 版；自己打包的 .dmg 版不在沙盒里
-        if ProcessInfo.processInfo.environment["APP_SANDBOX_CONTAINER_ID"] != nil { return .testFlight }
+        // 在沙盒里的是 App Store / TestFlight 版；自己打包的 .dmg 版不在沙盒里
+        if ProcessInfo.processInfo.environment["APP_SANDBOX_CONTAINER_ID"] != nil { return .store }
         return bundle.bundleURL.pathExtension == "app" ? .dmg : .dev
         #else
         #if targetEnvironment(simulator)
@@ -276,7 +257,7 @@ public final class Updater {
         #else
         // App Store 和 TestFlight 装的 App 里没有描述文件
         guard let url = bundle.url(forResource: "embedded", withExtension: "mobileprovision"),
-              let data = try? Data(contentsOf: url) else { return .testFlight }
+              let data = try? Data(contentsOf: url) else { return .store }
         return ProvisioningProfile.parse(data)?.channel ?? .sideload
         #endif
         #endif

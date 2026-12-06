@@ -12,10 +12,13 @@ struct UpdateSection: View {
                 Text("当前版本").foregroundStyle(Theme.ink2)
                 Spacer()
                 Text(u.versionLabel)
-                Text(u.channel.name)
-                    .font(.system(size: 11)).foregroundStyle(Theme.ink2)
-                    .padding(.horizontal, 7).padding(.vertical, 2)
-                    .background(Capsule().fill(Theme.line))
+                // App Store / TestFlight 版不显示安装方式（审核时装的也是这一种）
+                if u.channel != .store {
+                    Text(u.channel.name)
+                        .font(.system(size: 11)).foregroundStyle(Theme.ink2)
+                        .padding(.horizontal, 7).padding(.vertical, 2)
+                        .background(Capsule().fill(Theme.line))
+                }
             }
             if u.canCheck {
                 Toggle(isOn: Binding(get: { u.autoCheck }, set: { u.autoCheck = $0 })) {
@@ -30,7 +33,7 @@ struct UpdateSection: View {
                 }
                 if let f = u.newer { newVersion(f, u) }
                 status(u)
-            } else {
+            } else if u.channel != .store {
                 Text(u.channel == .dev ? "开发版不检查更新。" : "这个版本没有设置检查更新的地址。")
                     .font(.system(size: 12)).foregroundStyle(Theme.ink3)
             }
@@ -115,9 +118,8 @@ enum UpdatePromptText {
         if let p = u.installProblem { lines.append(p) }
         switch u.channel {
         case .dmg: lines.append("点「\(u.actionTitle(f))」后自动下载，Nimpo 退出并换成新版本后会重新打开。")
-        case .testFlight: lines.append("在 TestFlight 里点「更新」。")
         case .adhoc: lines.append(f.manifest != nil ? "点「安装新版本」后，在系统弹窗里点「安装」。" : "在下载网页上重新安装。")
-        case .sideload, .dev: lines.append("到下载网页下载新的 .ipa，用签名工具重新安装。")
+        case .sideload, .dev, .store: lines.append("到下载网页下载新的 .ipa，用签名工具重新安装。")
         }
         return lines.joined(separator: "\n")
     }

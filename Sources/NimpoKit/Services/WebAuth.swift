@@ -1,4 +1,5 @@
 import AuthenticationServices
+import CryptoKit
 import Foundation
 #if os(iOS)
 import UIKit
@@ -33,5 +34,18 @@ enum WebAuth {
             current = s
             if !s.start() { c.resume(throwing: URLError(.cannotLoadFromNetwork)) }
         }
+    }
+}
+
+/// 「通过 Apple 登录」用的一次性随机串：原文交给 Supabase，SHA-256 交给 Apple，防止凭证被重放。
+enum AppleNonce {
+    static func random(length: Int = 32) -> String {
+        let chars = Array("0123456789ABCDEFGHIJKLMNOPQRSTUVXYZabcdefghijklmnopqrstuvwxyz-._")
+        var g = SystemRandomNumberGenerator()   // 苹果平台上是密码学安全的随机数
+        return String((0..<length).map { _ in chars.randomElement(using: &g)! })
+    }
+
+    static func sha256(_ s: String) -> String {
+        SHA256.hash(data: Data(s.utf8)).map { String(format: "%02x", $0) }.joined()
     }
 }

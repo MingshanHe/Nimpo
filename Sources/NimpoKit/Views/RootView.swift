@@ -1,4 +1,5 @@
 import SwiftUI
+import AuthenticationServices
 import NimpoCore
 
 /// 应用的根界面。Mac：左边栏 + 内容；iPhone：底部标签栏。
@@ -64,6 +65,7 @@ public struct RootView: View {
         .tint(Theme.vermilion)
         .preferredColorScheme(.light)
         .task {
+            model.showDemoScreen()
             if let n = model.updater.notice { model.updater.notice = nil; model.flash(n) }
             await Reminders.reschedule(learner: model.learner)
             async let update: Void = model.updater.checkIfDue()
@@ -117,7 +119,7 @@ struct MacShell: View {
                 .listStyle(.sidebar)
                 .scrollContentBackground(.hidden)
                 Spacer(minLength: 0)
-                SyncFooter(model: model)
+                if model.accountsAvailable { SyncFooter(model: model) }
             }
             .background(Theme.sidebar)
             .navigationSplitViewColumnWidth(min: 190, ideal: 210, max: 260)
@@ -192,10 +194,12 @@ struct PhoneShell: View {
 }
 #endif
 
-/// 登录：Google 或邮箱验证码。
+/// 登录：Apple、Google 或邮箱验证码。
 public struct LoginView: View {
     let model: AppModel
     @Environment(\.dismiss) var dismiss
+    @Environment(\.colorScheme) var colorScheme
+    @State var appleNonce = ""
     @State var email = ""
     @State var code = ""
     @State var codeSent = false
@@ -210,6 +214,30 @@ public struct LoginView: View {
             }
             Text("登录后，iPhone 和 Mac 自动同步").font(.system(size: 19, weight: .bold))
             Text("不登录也能完整使用，记录只存在这台设备上。").font(.system(size: 13)).foregroundStyle(Theme.ink2)
+
+            if model.canSignInWithApple {
+                SignInWithAppleButton(.signIn) { req in
+                    appleNonce = AppleNonce.random()
+                    req.requestedScopes = [.email]
+                    req.nonce = AppleNonce.sha256(appleNonce)
+                } onCompletion: { result in
+                    switch result {
+                    case .success(let a):
+                        guard let cred = a.credential as? ASAuthorizationAppleIDCredential,
+                              let data = cred.identityToken, let token = String(data: data, encoding: .utf8) else {
+                            error = "没拿到 Apple 的登录凭证，请再试一次"
+                            return
+                        }
+                        let nonce = appleNonce
+                        run { try await model.signInWithApple(idToken: token, nonce: nonce) }
+                    case .failure(let e):
+                        if (e as? ASAuthorizationError)?.code != .canceled { error = "Apple 登录没有完成：\(e.localizedDescription)" }
+                    }
+                }
+                .signInWithAppleButtonStyle(colorScheme == .dark ? .white : .black)
+                .frame(height: 44)
+                .disabled(busy)
+            }
 
             Button {
                 run { try await model.signInWithGoogle() }

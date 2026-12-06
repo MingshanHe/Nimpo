@@ -259,7 +259,7 @@ struct PlacementIntro: View {
                 .buttonStyle(PrimaryButtonStyle()).macShortcut(.return)
             Button("我是零基础，直接从假名开始") { model.skipPlacement() }
                 .buttonStyle(SecondaryButtonStyle())
-            if model.auth == nil {
+            if model.auth == nil && model.accountsAvailable {
                 Button("已经在另一台设备上学过？先登录同步") { model.showLogin = true }
                     .buttonStyle(.plain).font(.system(size: 13)).foregroundStyle(Theme.indigo)
             }

@@ -1,0 +1,8 @@
+Nimpo is a Japanese speaking and listening course for native Chinese speakers. The interface is in Simplified Chinese.
+
+- No account is needed. Every lesson works without signing in. On first launch the app offers a 5-minute placement test (做定位测试); tap "我是零基础，直接从假名开始" to skip it, then tap a lesson on the 学习 (Learn) tab.
+- Sign-in is optional and is only used to sync progress between iPhone and Mac: 设置 (Settings) → 账号和同步 → 登录. Sign in with Apple, Google, or a one-time email code are offered. To delete the account and all cloud data: 设置 → 数据 → 删除账号和云端数据.
+- Microphone and speech recognition are used only in speaking questions (跟着说), after the user taps the microphone button.
+- Background audio: Listening mode (练习 tab → 听力模式) keeps playing learned sentences with pauses for shadowing while the screen is locked, with lock-screen and headphone controls.
+- AI features are optional and turned off by default (设置 → AI). They use the user's own API key for Anthropic Claude or an OpenAI-compatible service; the key is stored only in the Keychain and requests go directly from the device to that provider. Before AI can be turned on, the app shows a consent dialog listing exactly what will be sent. All core features work without AI.
+- There are no ads, no tracking and no in-app purchases in this version.

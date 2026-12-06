@@ -121,6 +121,15 @@ public final class SupabaseClient: @unchecked Sendable {
         return try parseSession(data)
     }
 
+    /// 「通过 Apple 登录」：把系统给的 identity token 换成登录状态。
+    /// Supabase 里要打开 Apple 登录，Client IDs 填 App 的 bundle ID（见 docs/SETUP.md）。
+    /// nonce 传原文；发给 Apple 的是它的 SHA-256。
+    public func signInWithIdToken(provider: String, idToken: String, nonce: String) async throws -> AuthSession {
+        let data = try await request("POST", "auth/v1/token", query: [URLQueryItem(name: "grant_type", value: "id_token")],
+                                     body: ["provider": provider, "id_token": idToken, "nonce": nonce])
+        return try parseSession(data)
+    }
+
     public func refresh(_ s: AuthSession) async throws -> AuthSession {
         let data = try await request("POST", "auth/v1/token", query: [URLQueryItem(name: "grant_type", value: "refresh_token")],
                                      body: ["refresh_token": s.refreshToken])
