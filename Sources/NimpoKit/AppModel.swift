@@ -111,11 +111,11 @@ public final class AppModel {
     /// -NimpoDemoScreen 选打开哪个界面：learn（默认）、practice、stats、settings、listening，
     /// 或者 lesson:<题型>（开始下一节新课并停在这种题上，比如 lesson:speak、lesson:order）。
     /// 用法见 scripts/screenshots.sh。
-    public static let demo = ProcessInfo.processInfo.arguments.contains("-NimpoDemo")
-    static var demoScreen: String? { demoArg("-NimpoDemoScreen") }
+    nonisolated public static let demo = ProcessInfo.processInfo.arguments.contains("-NimpoDemo")
+    nonisolated static var demoScreen: String? { demoArg("-NimpoDemoScreen") }
     /// -NimpoDemoSnapshot <文件>：Mac 版截好窗口存成 PNG 后自动退出（见 NimpoMacApp）
-    public static var demoSnapshotPath: String? { demoArg("-NimpoDemoSnapshot") }
-    static func demoArg(_ name: String) -> String? {
+    nonisolated public static var demoSnapshotPath: String? { demoArg("-NimpoDemoSnapshot") }
+    nonisolated static func demoArg(_ name: String) -> String? {
         let args = ProcessInfo.processInfo.arguments
         guard demo, let i = args.firstIndex(of: name), i + 1 < args.count else { return nil }
         return args[i + 1]
@@ -481,7 +481,7 @@ public final class AppModel {
         return r
     }
 
-    public var needsBackupReminder: Bool { Backup.needsReminder(store: store, signedIn: auth != nil) }
+    public var needsBackupReminder: Bool { !AppModel.demo && Backup.needsReminder(store: store, signedIn: auth != nil) }
 
     // MARK: - AI
 

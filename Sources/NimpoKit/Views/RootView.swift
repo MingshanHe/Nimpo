@@ -119,7 +119,7 @@ struct MacShell: View {
                 .listStyle(.sidebar)
                 .scrollContentBackground(.hidden)
                 Spacer(minLength: 0)
-                if model.accountsAvailable { SyncFooter(model: model) }
+                if model.accountsAvailable && !AppModel.demo { SyncFooter(model: model) }
             }
             .background(Theme.sidebar)
             .navigationSplitViewColumnWidth(min: 190, ideal: 210, max: 260)

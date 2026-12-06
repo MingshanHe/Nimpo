@@ -78,7 +78,8 @@ struct Banners: View {
                 }
             }
             if model.needsBackupReminder {
-                banner("超过 7 天没有备份。登录账号可以自动同步，或在设置里导出一份。", icon: "externaldrive.badge.exclamationmark", color: Theme.amber)
+                banner(model.accountsAvailable ? "超过 7 天没有备份。登录账号可以自动同步，或在设置里导出一份。" : "超过 7 天没有备份。可以在 设置 → 数据 里导出一份。",
+                       icon: "externaldrive.badge.exclamationmark", color: Theme.amber)
             }
             if case .failed(let m) = model.syncState {
                 banner("同步没成功：\(m)", icon: "icloud.slash", color: Theme.amber)

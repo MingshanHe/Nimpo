@@ -66,7 +66,7 @@ print(best[1]); print(best[2], best[3], file=sys.stderr)
         xcrun simctl launch "$udid" "$BUNDLE_ID" -NimpoDemo -NimpoDemoScreen "$screen" >/dev/null
         sleep 7
         xcrun simctl io "$udid" screenshot --type=png "$out/$name.png" >/dev/null
-        echo "✓ $name（$screen）"
+        echo "✓ ${name}（${screen}）"
     done
     xcrun simctl terminate "$udid" "$BUNDLE_ID" 2>/dev/null || true
     sips -g pixelWidth -g pixelHeight "$out"/1-*.png | tail -2
@@ -83,15 +83,22 @@ mac() {
         # App 自己把窗口画成 PNG 后退出（不需要屏幕录制权限）
         open -n -W "$app" --args -NimpoDemo -NimpoDemoScreen "$screen" -NimpoDemoSnapshot "$abs/$name.png" -ApplePersistenceIgnoreState YES &
         local waiter=$!
-        for _ in $(seq 1 40); do [ -f "$abs/$name.png" ] && break; sleep 1; done
-        wait "$waiter" 2>/dev/null || true
-        if [ -f "$abs/$name.png" ]; then
-            echo "✓ $name（$screen）"
-        else
-            echo "::warning title=Mac 截图::$name 没截到；整个屏幕存成 $name-screen.png 看看"
-            screencapture -x "$abs/$name-screen.png" || true
-            pkill -f "$app/Contents/MacOS/" || true
+        for _ in $(seq 1 40); do [ -f "$abs/$name.png" ] || [ -f "$abs/$name.png.txt" ] || [ -f "$abs/$name.png.wid" ] && break; sleep 1; done
+        # App 自己截不到时留下窗口编号，用 screencapture 截（要有屏幕录制权限）
+        if [ ! -f "$abs/$name.png" ] && [ -f "$abs/$name.png.wid" ]; then
+            screencapture -o -x -l"$(cat "$abs/$name.png.wid")" "$abs/$name.png" || true
         fi
+        if [ -f "$abs/$name.png" ]; then
+            echo "✓ ${name}（${screen}）"
+        else
+            echo "::warning title=Mac 截图::${name} 没截到；整个屏幕存成 ${name}-screen.png 看看"
+            cat "$abs/$name.png.txt" 2>/dev/null || true
+            screencapture -x "$abs/$name-screen.png" || true
+        fi
+        # App 截完会自己退出；没退出（比如窗口没出来）就关掉，免得卡住
+        for _ in $(seq 1 10); do kill -0 "$waiter" 2>/dev/null || break; sleep 1; done
+        pkill -f "$app/Contents/MacOS/" 2>/dev/null || true
+        wait "$waiter" 2>/dev/null || true
     done
     ls -l "$out"
 }
